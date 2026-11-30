@@ -201,7 +201,7 @@ namespace ISI.Extensions.Repository.PostgreSQL
 
 							if (!string.IsNullOrWhiteSpace(existingPrimaryKeyName))
 							{
-								connection.ExecuteNonQueryAsync($"DROP INDEX IF EXISTS \"{Schema}\".{existingPrimaryKeyName};").Wait();
+								connection.ExecuteNonQueryAsync($"ALTER TABLE {tableName} DROP CONSTRAINT \"{existingPrimaryKeyName}\";").Wait();
 							}
 
 							sql.Clear();
@@ -224,7 +224,7 @@ namespace ISI.Extensions.Repository.PostgreSQL
 
 							foreach (var indexName in indexNames)
 							{
-								connection.ExecuteNonQueryAsync($"DROP INDEX IF EXISTS \"{Schema}\".{indexName}\";").Wait();
+								connection.ExecuteNonQueryAsync($"DROP INDEX IF EXISTS \"{Schema}\".\"{indexName}\";").Wait();
 							}
 
 							connection.ExecuteNonQueryAsync($"ALTER TABLE IF EXISTS {tableName} RENAME TO \"{shortSnapShotTableName}\";").Wait();
@@ -385,7 +385,7 @@ namespace ISI.Extensions.Repository.PostgreSQL
 
 							if (!string.IsNullOrWhiteSpace(existingPrimaryKeyName))
 							{
-								connection.ExecuteNonQueryAsync($"DROP INDEX IF EXISTS \"{Schema}\".{existingPrimaryKeyName};").Wait();
+								connection.ExecuteNonQueryAsync($"ALTER TABLE {tableName} DROP CONSTRAINT \"{existingPrimaryKeyName}\";").Wait();
 							}
 
 							sql.Clear();
@@ -408,7 +408,7 @@ namespace ISI.Extensions.Repository.PostgreSQL
 
 							foreach (var indexName in indexNames)
 							{
-								connection.ExecuteNonQueryAsync($"DROP INDEX IF EXISTS \"{Schema}\".{indexName}\";").Wait();
+								connection.ExecuteNonQueryAsync($"DROP INDEX IF EXISTS \"{Schema}\".\"{indexName}\";").Wait();
 							}
 
 							connection.ExecuteNonQueryAsync($"ALTER TABLE IF EXISTS {tableName} RENAME TO \"{shortSnapShotTableName}\";").Wait();

@@ -25,6 +25,8 @@ namespace ISI.Extensions.Repository
 	{
 		ErrorIfExists,
 		DeleteAndCreateIfExists,
-		TruncateIfExists
+		TruncateIfExists,
+		SnapShotAndRecreateIfExists,
+		SnapShotAndRecreateAndRePopulateIfExists,
 	}
 }

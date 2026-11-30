@@ -348,6 +348,15 @@ namespace ISI.Extensions.Tests.Repository
 
 
 		[Test]
+		public void SnapShotAndRecreateAndRePopulate_Test()
+		{
+			var recordManager = new ContactWithDataRecordManager(ConfigurationRoot, Logger, DateTimeStamper, Serializer, ConnectionString);
+
+			recordManager.CreateTable(ISI.Extensions.Repository.CreateTableMode.SnapShotAndRecreateAndRePopulateIfExists);
+		}
+
+
+		[Test]
 		public void BulkInsertRecords_Test()
 		{
 			var recordManager = new ContactWithDataRecordManager(ConfigurationRoot, Logger, DateTimeStamper, Serializer, ConnectionString);

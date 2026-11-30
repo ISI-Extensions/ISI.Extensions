@@ -189,12 +189,47 @@ namespace ISI.Extensions.Repository.PostgreSQL
 
 					case CreateTableMode.SnapShotAndRecreateIfExists:
 					case CreateTableMode.SnapShotAndRecreateAndRePopulateIfExists:
-						if (!string.IsNullOrWhiteSpace(primaryKeyName))
 						{
-							connection.ExecuteNonQueryAsync($"ALTER TABLE IF EXISTS {tableName} RENAME CONSTRAINT {primaryKeyName} TO {snapShotPrimaryKeyName};").Wait();
+							sql.Clear();
+							sql.Append("SELECT constraint_name\n");
+							sql.Append("FROM information_schema.table_constraints\n");
+							sql.Append("WHERE\n");
+							sql.Append("      constraint_type = 'PRIMARY KEY' AND\n");
+							sql.Append($"      table_schema = '{Schema}' AND\n");
+							sql.Append($"      table_name = '{TableName}'\n");
+							var existingPrimaryKeyName = connection.ExecuteScalarAsync<string>(sql.ToString()).GetAwaiter().GetResult();
+
+							if (!string.IsNullOrWhiteSpace(existingPrimaryKeyName))
+							{
+								connection.ExecuteNonQueryAsync($"DROP INDEX IF EXISTS \"{Schema}\".{existingPrimaryKeyName};").Wait();
+							}
+
+							sql.Clear();
+							sql.Append("SELECT indexname\n");
+							sql.Append("FROM pg_indexes\n");
+							sql.Append("WHERE\n");
+							sql.Append($"      schemaname = '{Schema}' AND\n");
+							sql.Append($"      tablename = '{TableName}'\n");
+							var indexNames = new List<string>();
+							using (var command = new Npgsql.NpgsqlCommand(sql.ToString(), connection))
+							{
+								using (var dataReader = command.ExecuteReaderWithExceptionTracingAsync().GetAwaiter().GetResult())
+								{
+									while (dataReader.Read())
+									{
+										indexNames.Add(dataReader.GetString(0));
+									}
+								}
+							}
+
+							foreach (var indexName in indexNames)
+							{
+								connection.ExecuteNonQueryAsync($"DROP INDEX IF EXISTS \"{Schema}\".{indexName}\";").Wait();
+							}
+
+							connection.ExecuteNonQueryAsync($"ALTER TABLE IF EXISTS {tableName} RENAME TO \"{shortSnapShotTableName}\";").Wait();
+							tableExists = false;
 						}
-						connection.ExecuteNonQueryAsync($"ALTER TABLE IF EXISTS {tableName} RENAME TO \"{shortSnapShotTableName}\";").Wait();
-						tableExists = false;
 						break;
 				}
 			}
@@ -292,8 +327,6 @@ namespace ISI.Extensions.Repository.PostgreSQL
 				new KeyValuePair<string, object>("TableName", $"{TableName}{ArchiveTableSuffix}")
 			]).GetAwaiter().GetResult() != 0;
 
-			sql.Clear();
-
 			var recordDescription = RecordDescription.GetRecordDescription<TRecord>();
 
 			var tableName = FormatArchiveTableName($"{TableName}{ArchiveTableSuffix}", null, false);
@@ -340,16 +373,52 @@ namespace ISI.Extensions.Repository.PostgreSQL
 
 					case CreateTableMode.SnapShotAndRecreateIfExists:
 					case CreateTableMode.SnapShotAndRecreateAndRePopulateIfExists:
-						if (!string.IsNullOrWhiteSpace(primaryKeyName))
 						{
-							//connection.ExecuteNonQueryAsync($"ALTER TABLE IF EXISTS {tableName} RENAME CONSTRAINT {primaryKeyName} TO {snapShotPrimaryKeyName};").Wait();
-							connection.ExecuteNonQueryAsync($"DROP INDEX IF EXISTS \"{Schema}\".{primaryKeyName};").Wait();
+							sql.Clear();
+							sql.Append("SELECT constraint_name\n");
+							sql.Append("FROM information_schema.table_constraints\n");
+							sql.Append("WHERE\n");
+							sql.Append("      constraint_type = 'PRIMARY KEY' AND\n");
+							sql.Append($"      table_schema = '{Schema}' AND\n");
+							sql.Append($"      table_name = '{TableName}{ArchiveTableSuffix}'\n");
+							var existingPrimaryKeyName = connection.ExecuteScalarAsync<string>(sql.ToString()).GetAwaiter().GetResult();
+
+							if (!string.IsNullOrWhiteSpace(existingPrimaryKeyName))
+							{
+								connection.ExecuteNonQueryAsync($"DROP INDEX IF EXISTS \"{Schema}\".{existingPrimaryKeyName};").Wait();
+							}
+
+							sql.Clear();
+							sql.Append("SELECT indexname\n");
+							sql.Append("FROM pg_indexes\n");
+							sql.Append("WHERE\n");
+							sql.Append($"      schemaname = '{Schema}' AND\n");
+							sql.Append($"      tablename = '{TableName}{ArchiveTableSuffix}'\n");
+							var indexNames = new List<string>();
+							using (var command = new Npgsql.NpgsqlCommand(sql.ToString(), connection))
+							{
+								using (var dataReader = command.ExecuteReaderWithExceptionTracingAsync().GetAwaiter().GetResult())
+								{
+									while (dataReader.Read())
+									{
+										indexNames.Add(dataReader.GetString(0));
+									}
+								}
+							}
+
+							foreach (var indexName in indexNames)
+							{
+								connection.ExecuteNonQueryAsync($"DROP INDEX IF EXISTS \"{Schema}\".{indexName}\";").Wait();
+							}
+
+							connection.ExecuteNonQueryAsync($"ALTER TABLE IF EXISTS {tableName} RENAME TO \"{shortSnapShotTableName}\";").Wait();
+							tableExists = false;
 						}
-						connection.ExecuteNonQueryAsync($"ALTER TABLE IF EXISTS {tableName} RENAME TO \"{shortSnapShotTableName}\";").Wait();
-						tableExists = false;
 						break;
 				}
 			}
+
+			sql.Clear();
 
 			if (!tableExists)
 			{

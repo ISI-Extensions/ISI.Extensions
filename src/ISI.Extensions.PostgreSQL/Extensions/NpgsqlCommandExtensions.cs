@@ -81,7 +81,7 @@ namespace ISI.Extensions.PostgreSQL.Extensions
 				{
 					return new(parameterName, System.Data.SqlDbType.DateTime2)
 					{
-						Value = parameterValue
+						Value = parameterValue,
 					};
 				}
 				
@@ -89,7 +89,15 @@ namespace ISI.Extensions.PostgreSQL.Extensions
 				{
 					return new (parameterName, System.Data.SqlDbType.VarChar)
 					{
-						Value = parameterValue
+						Value = parameterValue,
+					};
+				}
+
+				if (type == typeof(ISI.Extensions.Repository.JsonBValue))
+				{
+					return new Npgsql.NpgsqlParameter(parameterName, NpgsqlTypes.NpgsqlDbType.Jsonb)
+					{
+						Value = ((ISI.Extensions.Repository.JsonBValue)parameterValue).Value,
 					};
 				}
 

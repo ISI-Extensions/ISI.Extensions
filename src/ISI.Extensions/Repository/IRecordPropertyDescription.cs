@@ -35,6 +35,7 @@ namespace ISI.Extensions.Repository
 		string PropertyType { get; }
 		bool IsPartOfPrimaryKey { get; }
 
+		bool CanBeJsonBSerialized { get; }
 		bool CanBeSerialized { get; }
 	}
 

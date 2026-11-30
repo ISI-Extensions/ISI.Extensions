@@ -35,7 +35,7 @@ namespace ISI.Extensions.Tests.Repository
 		[ISI.Extensions.Repository.RecordProperty(ColumnName = "TimeStamp")]
 		public DateTime TimeStamp { get; set; }
 
-		[ISI.Extensions.Repository.RecordProperty(ColumnName = "ContactData")]
+		[ISI.Extensions.Repository.RecordProperty(ColumnName = "ContactData", CanBeJsonBSerialized = true)]
 		public IContactData ContactData { get; set; }
 		
 		Guid ISI.Extensions.Repository.IRecordManagerPrimaryKeyRecord<Guid>.PrimaryKey => ContactUuid;

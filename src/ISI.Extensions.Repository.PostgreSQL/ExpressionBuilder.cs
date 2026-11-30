@@ -113,7 +113,7 @@ namespace ISI.Extensions.Repository.PostgreSQL
 				{
 					assignExpression = System.Linq.Expressions.Expression.Assign(System.Linq.Expressions.Expression.PropertyOrField(record, property.PropertyName), System.Linq.Expressions.Expression.Call(isNullable ? getTimeSpanNullable : getTimeSpan, dataReader, columnIndex));
 				}
-				else if (property.CanBeSerialized)
+				else if (property.CanBeSerialized || property.CanBeJsonBSerialized)
 				{
 					assignExpression = System.Linq.Expressions.Expression.Assign(System.Linq.Expressions.Expression.PropertyOrField(record, property.PropertyName), System.Linq.Expressions.Expression.Convert(System.Linq.Expressions.Expression.Call(getSerialized, dataReader, serializer, System.Linq.Expressions.Expression.Constant(property.ValueType, typeof(Type)), columnIndex), property.ValueType));
 				}

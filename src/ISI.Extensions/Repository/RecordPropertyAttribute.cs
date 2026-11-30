@@ -39,5 +39,7 @@ namespace ISI.Extensions.Repository
 			get => nullable.GetValueOrDefault();
 			set => nullable = value;
 		}
+
+		public bool CanBeJsonBSerialized { get; set; }
 	}
 }

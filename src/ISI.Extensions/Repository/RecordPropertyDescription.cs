@@ -51,6 +51,7 @@ namespace ISI.Extensions.Repository
 
 		public ISI.Extensions.Extensions.Converters.PropertyValueGetterSetterAttribute PropertyValueGetterSetterAttribute { get; protected set; }
 
+		public bool CanBeJsonBSerialized { get; protected set; }
 		public bool CanBeSerialized { get; protected set; }
 
 		public RecordPropertyDescription(System.Reflection.PropertyInfo propertyInfo, System.Attribute[] propertyAttributes, bool canBeSerialized)
@@ -115,6 +116,8 @@ namespace ISI.Extensions.Repository
 				{
 					Order = RecordPropertyAttribute.Order;
 				}
+
+				CanBeJsonBSerialized = RecordPropertyAttribute.CanBeJsonBSerialized;
 			}
 
 			PrimaryKeyAttribute = propertyAttributes.OfType<PrimaryKeyAttribute>().FirstOrDefault();
@@ -129,8 +132,6 @@ namespace ISI.Extensions.Repository
 			{
 				Ignore = true;
 			}
-
-
 
 			CanBeSerialized = canBeSerialized;
 		}

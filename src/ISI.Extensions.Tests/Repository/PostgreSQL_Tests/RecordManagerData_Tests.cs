@@ -344,8 +344,40 @@ namespace ISI.Extensions.Tests.Repository
 			}
 
 			var insertedRecords = recordManager.UpsertRecordsAsync(records).ToEnumerable();
+		}
 
 
+		[Test]
+		public void BulkInsertRecords_Test()
+		{
+			var recordManager = new ContactWithDataRecordManager(ConfigurationRoot, Logger, DateTimeStamper, Serializer, ConnectionString);
+
+			recordManager.CreateTable(ISI.Extensions.Repository.CreateTableMode.DeleteAndCreateIfExists);
+
+			var records = new List<ContactWithData>();
+
+			for (var index = 0; index < 100; index++)
+			{
+				var contactUuid = Guid.NewGuid();
+				var firstName = Guid.NewGuid().Formatted(GuidExtensions.GuidFormat.WithHyphens);
+				var lastName = Guid.NewGuid().Formatted(GuidExtensions.GuidFormat.WithHyphens);
+
+				records.Add(new()
+				{
+					ContactUuid = contactUuid,
+					FirstName = firstName,
+					LastName = lastName,
+					TimeStamp = new DateTime(2020,1,1),
+					ContactData = new ContactDataV1()
+					{
+						ContactUuid = contactUuid,
+						FirstName = firstName,
+						LastName = lastName,
+					}
+				});
+			}
+
+			recordManager.BulkInsertRecords(records, true);
 		}
 	}
 }

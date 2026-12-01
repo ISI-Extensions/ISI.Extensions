@@ -102,10 +102,12 @@ namespace ISI.Extensions.XenOrchestra
 								shellStream.SendCommandToShellStream($"mv {bundleCertificateFullName} {oldBundleCertificateFullName}");
 								addLog($"renamed old bundleCertificate to: {oldBundleCertificateFullName}");
 								var command = $"cat > {bundleCertificateFullName} <<EOF\n{stream.TextReadToEnd()}\nEOF\n";
-								addLog(command);
+								//addLog(command);
 								shellStream.SendCommandToShellStream(command);
 								addLog($"uploaded: {bundleCertificateFullName}");
 							}
+
+							System.Threading.Thread.Sleep(TimeSpan.FromSeconds(5));
 
 							using (var stream = new System.IO.MemoryStream(request.KeyCertificate))
 							{
@@ -114,10 +116,12 @@ namespace ISI.Extensions.XenOrchestra
 								shellStream.SendCommandToShellStream($"mv {keyCertificateFullName} {oldKeyCertificateFullName}");
 								addLog($"renamed old keyCertificate to: {oldKeyCertificateFullName}");
 								var command = $"cat > {keyCertificateFullName} <<EOF\n{stream.TextReadToEnd()}\nEOF\n";
-								addLog(command);
+								//addLog(command);
 								shellStream.SendCommandToShellStream(command);
 								addLog($"uploaded: {keyCertificateFullName}");
 							}
+
+							System.Threading.Thread.Sleep(TimeSpan.FromSeconds(5));
 
 							shellStream.SendCommandToShellStream("systemctl restart xo-server");
 							addLog("restarted xoa");

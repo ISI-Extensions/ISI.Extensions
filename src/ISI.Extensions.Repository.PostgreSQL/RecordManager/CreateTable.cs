@@ -134,8 +134,6 @@ namespace ISI.Extensions.Repository.PostgreSQL
 				new KeyValuePair<string, object>("TableName", TableName)
 			]).GetAwaiter().GetResult() != 0;
 
-			sql.Clear();
-
 			var recordDescription = GetRecordDescription();
 
 			var tableName = FormatTableName(TableName, null, false);
@@ -236,6 +234,7 @@ namespace ISI.Extensions.Repository.PostgreSQL
 
 			if (!tableExists)
 			{
+				sql.Clear();
 				sql.Append($"CREATE TABLE {tableName}\n");
 				sql.Append("  (\n");
 				sql.Append($"{string.Join(",\n", recordDescription.PropertyDescriptions.OrderBy(propertyDescription => propertyDescription.Order).Select(propertyDescription => $"  {propertyDescription.GetColumnDefinition(FormatColumnName)}"))}{(string.IsNullOrWhiteSpace(primaryKeyName) ? string.Empty : ",")}\n");
@@ -418,10 +417,9 @@ namespace ISI.Extensions.Repository.PostgreSQL
 				}
 			}
 
-			sql.Clear();
-
 			if (!tableExists)
 			{
+				sql.Clear();
 				sql.Append($"CREATE TABLE {tableName}\n");
 				sql.Append("  (\n");
 				sql.Append($"    {FormatColumnName(ArchiveTableArchiveDateTimeColumnName)} timestamp without time zone not null,\n");

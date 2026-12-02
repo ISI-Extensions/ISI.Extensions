@@ -80,10 +80,10 @@ namespace ISI.Extensions.Tests
 
 			//var xxxx=		s3BlobClient.MinioClient.ListBucketsAsync().GetAwaiter().GetResult();
 
-			var dir85 = s3BlobClient.ListFilesAsync(new()
-			{
-				//Prefix = "dir85",
-			}).GetAwaiter().GetResult();
+			//var dir85 = s3BlobClient.ListFilesAsync(new()
+			//{
+			//	//Prefix = "dir85",
+			//}).GetAwaiter().GetResult();
 
 
 

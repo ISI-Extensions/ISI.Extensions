@@ -31,6 +31,7 @@ namespace ISI.Extensions.Repository
 	
 	public interface IRecordManagersMigrationTool
 	{
+		bool HasMigrationStepsToRun(DTOs.HasMigrationStepsToRunRequest request);
 		DTOs.RunMigrationStepsResponse RunMigrationSteps(DTOs.RunMigrationStepsRequest request);
 	}
 }

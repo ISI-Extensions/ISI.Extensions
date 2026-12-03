@@ -18,6 +18,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using ISI.Extensions.Extensions;
+using ISI.Extensions.TypeLocator.Extensions;
+using DTOs = ISI.Extensions.Repository.DataTransferObjects.MigrationApi;
 
 namespace ISI.Extensions.Repository
 {

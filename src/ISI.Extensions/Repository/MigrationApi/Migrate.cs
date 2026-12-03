@@ -20,35 +20,19 @@ using System.Text;
 using System.Threading.Tasks;
 using ISI.Extensions.Extensions;
 using ISI.Extensions.TypeLocator.Extensions;
+using DTOs = ISI.Extensions.Repository.DataTransferObjects.MigrationApi;
 
 namespace ISI.Extensions.Repository
 {
 	public partial class MigrationApi
 	{
-		public ISI.Extensions.Repository.DataTransferObjects.MigrationApi.MigrateResponse Migrate(string namespacePrefix = null, IsItOkToRunMigrationTool isItOkToRunMigrationTool = null)
+		public DTOs.MigrateResponse Migrate(string namespacePrefix = null, IsItOkToRunMigrationToolDelegate isItOkToRunMigrationTool = null)
 		{
-			var response = new ISI.Extensions.Repository.DataTransferObjects.MigrationApi.MigrateResponse();
+			var response = new DTOs.MigrateResponse();
 
 			isItOkToRunMigrationTool ??= _ => true;
 
-			var migrationStepTypes = ISI.Extensions.TypeLocator.Container.LocalContainer.GetImplementationTypes<IMigrationStep>().ToArray();
-
-			var migrationSteps = new Dictionary<int, Type>();
-
-			foreach (var migrationStepType in migrationStepTypes)
-			{
-				var migrationStepNumber = migrationStepType.Name.Split(new[] { '_' })[1].ToInt();
-
-				if (string.IsNullOrWhiteSpace(namespacePrefix) || migrationStepType.Namespace.StartsWith(namespacePrefix, StringComparison.InvariantCultureIgnoreCase))
-				{
-					if (migrationSteps.TryGetValue(migrationStepNumber, out var duplicateMigrationStepType))
-					{
-						throw new($"Both Steps: \"{duplicateMigrationStepType.Name}\" and \"{migrationStepType.Name}\" have the same StepNumber: {migrationStepNumber}");
-					}
-
-					migrationSteps.Add(migrationStepNumber, migrationStepType);
-				}
-			}
+			var migrationSteps = GetMigrationSteps(namespacePrefix);
 
 			if (migrationSteps.Any())
 			{

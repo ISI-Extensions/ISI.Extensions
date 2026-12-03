@@ -18,13 +18,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using DTOs = ISI.Extensions.Repository.DataTransferObjects.MigrationApi;
 
 namespace ISI.Extensions.Repository
 {
-	public delegate bool IsItOkToRunMigrationTool(IRepositorySetupApi repositorySetupApi);
+	public delegate bool IsItOkToRunMigrationToolDelegate(IRepositorySetupApi repositorySetupApi);
 
 	public interface IMigrationApi
 	{
-		ISI.Extensions.Repository.DataTransferObjects.MigrationApi.MigrateResponse Migrate(string namespacePrefix = null, IsItOkToRunMigrationTool isItOkToRunMigrationTool = null);
+		DTOs.GetMigrationStepsResponse GetMigrationSteps(DTOs.GetMigrationStepsRequest request);
+		DTOs.MigrateResponse Migrate(string namespacePrefix = null, IsItOkToRunMigrationToolDelegate isItOkToRunMigrationTool = null);
 	}
 }

@@ -31,5 +31,13 @@ namespace ISI.Extensions.Caching.Extensions
 				cacheManager.Remove(cacheKey);
 			}
 		}
+
+		public static void Remove(this ISI.Extensions.Caching.ICacheManager cacheManager, IEnumerable<ISI.Extensions.Caching.IHasCacheKey> hasCacheKeys)
+		{
+			foreach (var hasCacheKey in hasCacheKeys)
+			{
+				cacheManager.Remove(hasCacheKey.CacheKey);
+			}
+		}
 	}
 }

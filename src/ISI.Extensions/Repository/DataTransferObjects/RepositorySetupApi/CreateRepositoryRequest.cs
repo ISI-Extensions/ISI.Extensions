@@ -21,7 +21,7 @@ using System.Threading.Tasks;
 
 namespace ISI.Extensions.Repository.DataTransferObjects.RepositorySetupApi
 {
-	public partial class CreateRepositoryRequest
+	public class CreateRepositoryRequest
 	{
 	}
 }

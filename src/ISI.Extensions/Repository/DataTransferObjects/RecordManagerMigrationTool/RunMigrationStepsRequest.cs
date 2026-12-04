@@ -29,7 +29,5 @@ namespace ISI.Extensions.Repository.DataTransferObjects.RecordManagerMigrationTo
 		public string DatabaseName { get; set; } = null;
 		public string CompletedBy { get; set; } = null;
 		public string DatabaseMigrationStepTableName { get; set; } = "DatabaseMigrationStep";
-
-		public string RecordManagerPersistenceImplementation { get; set; }
 	}
 }

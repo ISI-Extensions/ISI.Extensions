@@ -64,7 +64,7 @@ namespace ISI.Extensions.NameCheap
 					Service = host.FriendlyName,
 					Ttl = TimeSpan.FromSeconds(host.TTL),
 					RecordType = ISI.Extensions.Enum<ISI.Extensions.Dns.RecordType>.Parse(host.Type)
-				}));
+				}, NullCheckCollectionResult.Empty));
 
 				@continue = ((apiResponse.CommandResponse?.DomainDNSGetHostsResult?.Hosts).NullCheckedCount() == pageSize);
 

@@ -49,5 +49,21 @@ namespace ISI.Extensions.TrueNAS
 
 		[StreamJsonRpc.JsonRpcMethod("system.general.ui_restart")]
 		Task<object> RestartUiAsync(int delay = 3);
+
+
+
+
+		[StreamJsonRpc.JsonRpcMethod("pool.dataset.create")]
+		Task<SerializableDTOs.PoolDatasetCreateResponse> PoolDatasetCreateAsync(SerializableDTOs.IPoolDatasetCreateRequest pool_dataset_create);
+		//Task<object> PoolDatasetCreateAsync(SerializableDTOs.IPoolDatasetCreateRequest pool_dataset_create);
+
+		[StreamJsonRpc.JsonRpcMethod("iscsi.extent.create")]
+		Task<SerializableDTOs.IScsiExtentCreateResponse> IScsiExtentCreateAsync(SerializableDTOs.IScsiExtentCreateRequest iscsi_extent_create);
+
+		[StreamJsonRpc.JsonRpcMethod("iscsi.target.create")]
+		Task<SerializableDTOs.IScsiExtentTargetResponse> IScsiExtentTargetAsync(SerializableDTOs.IScsiExtentTargetRequest iscsi_target_create);
+
+		[StreamJsonRpc.JsonRpcMethod("iscsi.targetextent.create")]
+		Task<SerializableDTOs.IScsiTargetExtentCreateResponse> IScsiTargetExtentCreateAsync(SerializableDTOs.IScsiTargetExtentCreateRequest iscsi_target_extent_create);
 	}
 }

@@ -30,15 +30,18 @@ namespace ISI.Extensions.TrueNAS
 		protected Configuration Configuration { get; }
 		protected Microsoft.Extensions.Logging.ILogger Logger { get; }
 		protected ISI.Extensions.DateTimeStamper.IDateTimeStamper DateTimeStamper { get; }
+		protected ISI.Extensions.JsonSerialization.IJsonSerializer JsonSerializer { get; }
 
 		public TrueNASApi(
 			Configuration configuration,
 			Microsoft.Extensions.Logging.ILogger logger,
-			ISI.Extensions.DateTimeStamper.IDateTimeStamper dateTimeStamper)
+			ISI.Extensions.DateTimeStamper.IDateTimeStamper dateTimeStamper,
+			ISI.Extensions.JsonSerialization.IJsonSerializer jsonSerializer)
 		{
 			Configuration = configuration;
 			Logger = logger;
 			DateTimeStamper = dateTimeStamper;
+			JsonSerializer = jsonSerializer;
 		}
 	}
 }

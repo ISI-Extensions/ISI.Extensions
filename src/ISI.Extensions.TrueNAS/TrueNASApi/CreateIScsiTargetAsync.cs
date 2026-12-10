@@ -40,29 +40,78 @@ namespace ISI.Extensions.TrueNAS
 
 				await trueNASJsonRpcApiWrapper.ExecuteAsync(trueNASApiUrl, trueNASUserName, trueNASApiKey, async trueNASWebSocketApi =>
 				{
+					var iscsiGlobalConfig = await trueNASWebSocketApi.IScsiGlobalConfigAsync();
 
-					var datasetPath = $"{request.PoolName}/{request.TargetName}";
+					var iscsiPortalListenIpChoices = await trueNASWebSocketApi.IScsiPortalListenIpChoicesAsync();
 
-					var poolDatasetCreateRequest = new ISI.Extensions.TrueNAS.SerializableModels.JsonRpc.PoolDatasetCreateVolumeRequest()
+					var iscsiPortals = await trueNASWebSocketApi.IScsiPortalQueryAsync(new object[0], new());
+
+					var iscsiPortal = iscsiPortals.NullCheckedFirstOrDefault(iscsiPortal => iscsiPortal.Listeners.NullCheckedAny(listener => string.Equals(listener.IpAddress, request.PortalIpAddress, StringComparison.InvariantCultureIgnoreCase)));
+
+					iscsiPortal ??= await trueNASWebSocketApi.IScsiPortalCreateAsync(new()
 					{
-						Name = datasetPath,
-						VolumeSizeInBytes = 10 * 1024 * 1024,
-					};
-
-					//var xxx = JsonSerializer.Serialize(poolDatasetCreateRequest, true);
-
-					//var poolDatasetCreateResponseSerialized = (await trueNASWebSocketApi.PoolDatasetCreateAsync(poolDatasetCreateRequest))?.ToString();
-					////poolDatasetCreateResponseSerialized = poolDatasetCreateResponseSerialized.TrimStart("{{").TrimEnd("}}");
-					////poolDatasetCreateResponseSerialized = "{" + poolDatasetCreateResponseSerialized + "}";
-					//var poolDatasetCreateResponse = JsonSerializer.Deserialize<ISI.Extensions.TrueNAS.SerializableModels.JsonRpc.PoolDatasetCreateResponse>(poolDatasetCreateResponseSerialized);
-					var poolDatasetCreateResponse = await trueNASWebSocketApi.PoolDatasetCreateAsync(poolDatasetCreateRequest);
+						Listeners =
+						[
+							new()
+							{
+								IpAddress = request.PortalIpAddress,
+							}
+						],
+						Comment = request.TargetName,
+					});
 
 
-					var iscsiExtentCreateResponse = await trueNASWebSocketApi.IScsiExtentCreateAsync(new()
+
+					var outerPoolDatasetPath = $"{request.PoolName}/{request.TargetName}";
+
+					var outerPoolDatasets = await trueNASWebSocketApi.PoolDatasetQueryAsync(new object[0], new());
+
+					var outerPoolDataset = outerPoolDatasets.NullCheckedFirstOrDefault(poolDataset => string.Equals(poolDataset.DatasetId, outerPoolDatasetPath, StringComparison.InvariantCulture));
+
+					outerPoolDataset ??= await trueNASWebSocketApi.PoolDatasetCreateAsync(new ISI.Extensions.TrueNAS.SerializableModels.JsonRpc.PoolDatasetCreateFileSystemRequest()
 					{
-						Name = $"{request.TargetName}-extent",
+						Name = outerPoolDatasetPath,
+					});
+
+
+					var poolDatasetPath = $"{outerPoolDatasetPath}/{request.TargetName}";
+
+					var poolDatasets = await trueNASWebSocketApi.PoolDatasetQueryAsync(new object[0], new());
+
+					var poolDataset = poolDatasets.NullCheckedFirstOrDefault(poolDataset => string.Equals(poolDataset.DatasetId, poolDatasetPath, StringComparison.InvariantCulture));
+
+					response.DatasetAlreadyExist = (poolDataset != null);
+
+					if (poolDataset == null)
+					{
+						var volumeBlockSize = request.BlockSize.GetAbbreviation().ToLong();
+						var volumeSizeInMegaBytesX = request.VolumeSizeInBytes % volumeBlockSize;
+						var volumeSizeInMegaBytes = (((request.VolumeSizeInBytes - volumeSizeInMegaBytesX) / volumeBlockSize) + (volumeSizeInMegaBytesX > 0 ? 1 : 0)) * volumeBlockSize;
+
+						poolDataset = await trueNASWebSocketApi.PoolDatasetCreateAsync(new ISI.Extensions.TrueNAS.SerializableModels.JsonRpc.PoolDatasetCreateVolumeRequest()
+						{
+							Name = poolDatasetPath,
+							VolumeSizeInBytes = volumeSizeInMegaBytes,
+							VolumeBlockSize = ISI.Extensions.Enum<ISI.Extensions.TrueNAS.SerializableModels.JsonRpc.PoolDatasetVolumeBlockSize>.Parse(request.BlockSize.GetAbbreviation()),
+						});
+					}
+
+
+
+
+					var extentName = $"{request.TargetName}-extent";
+
+					var iscsiExtents = await trueNASWebSocketApi.IScsiExtentQueryAsync(new object[0], new());
+
+					var iscsiExtent = iscsiExtents.NullCheckedFirstOrDefault(iscsiExtent => string.Equals(iscsiExtent.Name, extentName, StringComparison.InvariantCulture));
+
+					response.ExtentAlreadyExist = (iscsiExtent != null);
+
+					iscsiExtent ??= await trueNASWebSocketApi.IScsiExtentCreateAsync(new()
+					{
+						Name = extentName,
 						ExtentType = ISI.Extensions.TrueNAS.SerializableModels.JsonRpc.IScsiExtentType.Disk,
-						Disk = $"zvol/{datasetPath}",
+						Disk = $"zvol/{poolDatasetPath}",
 						BlockSize = ISI.Extensions.Enum<ISI.Extensions.TrueNAS.SerializableModels.JsonRpc.IScsiExtentBlockSize>.ParseAbbreviation(request.BlockSize.GetAbbreviation()),
 						Comment = request.Comment,
 						InsecureTpc = request.InsecureTpc,
@@ -73,29 +122,52 @@ namespace ISI.Extensions.TrueNAS
 					});
 
 
-					var iscsiExtentTargetResponse = await trueNASWebSocketApi.IScsiExtentTargetAsync(new()
+
+
+
+
+					var iscsiTargets = await trueNASWebSocketApi.IScsiTargetQueryAsync(new object[0], new());
+
+					var iscsiTarget = iscsiTargets.NullCheckedFirstOrDefault(iscsiTarget => string.Equals(iscsiTarget.Name, request.TargetName, StringComparison.InvariantCultureIgnoreCase));
+
+					response.TargetAlreadyExist = (iscsiTarget != null);
+
+					iscsiTarget ??= await trueNASWebSocketApi.IScsiTargetCreateAsync(new()
 					{
 						Name = request.TargetName,
 						Alias = request.TargetName,
 						TargetMode = ISI.Extensions.TrueNAS.SerializableModels.JsonRpc.IScsiTargetMode.IScsi,
-						Groups = new()
+						Groups = [new()
 						{
-							PortalId = request.PortalId,
+							PortalId = iscsiPortal.PortalId,
 							Initiator = request.Initiator,
-						},
+						},]
 					});
 
 
-					var iscsiTargetExtentCreateResponse = await trueNASWebSocketApi.IScsiTargetExtentCreateAsync(new()
+
+
+
+
+					var iscsiTargetExtents = await trueNASWebSocketApi.IScsiTargetExtentQueryAsync(new object[0], new());
+
+					var iscsiTargetExtent = iscsiTargetExtents.NullCheckedFirstOrDefault(iscsiTargetExtent => (iscsiTargetExtent.TargetId == iscsiTarget.TargetId) && (iscsiTargetExtent.ExtentId == iscsiExtent.ExtentId));
+
+					response.TargetIqnAlreadyExist = (iscsiTargetExtent != null);
+
+					iscsiTargetExtent  ??= await trueNASWebSocketApi.IScsiTargetExtentCreateAsync(new()
 					{
-						TargetId = iscsiExtentTargetResponse.TargetId,
-						ExtentId = iscsiExtentCreateResponse.ExtentId,
+						TargetId = iscsiTarget.TargetId,
+						ExtentId = iscsiExtent.ExtentId,
 					});
+
+					response.PortalListenIpChoices = iscsiPortalListenIpChoices.ToNullCheckedArray(portalListenIpChoice => portalListenIpChoice.Value);
+
+					response.TargetIqn = $"{iscsiGlobalConfig.BaseName}:{request.TargetName}";
+					response.DatasetPath = poolDatasetPath;
+					response.TargetId = iscsiTarget.TargetId;
+					response.ExtentId = iscsiExtent.ExtentId;
 				}, cancellationToken);
-
-
-
-
 			}
 
 			return response;

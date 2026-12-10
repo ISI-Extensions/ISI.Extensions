@@ -80,7 +80,7 @@ namespace ISI.Extensions.TrueNAS.SerializableModels.JsonRpc
 		public int? RefQuotaCritical { get; set; }
 
 		[DataMember(Name = "reservation", EmitDefaultValue = false)]
-		public int Reservation { get; set; }
+		public long Reservation { get; set; }
 
 		[DataMember(Name = "refreservation", EmitDefaultValue = false)]
 		public int RefReservation { get; set; }
@@ -121,10 +121,15 @@ namespace ISI.Extensions.TrueNAS.SerializableModels.JsonRpc
 		public PoolDatasetShareType ShareType { get; set; }
 
 		[DataMember(Name = "encryption_options", EmitDefaultValue = false)]
-		public Dictionary<string, object> __EncryptionOptions
+		public Newtonsoft.Json.Linq.JArray __EncryptionOptions
 		{
 			get
 			{
+				if (InheritEncryption)
+				{
+					return null;
+				}
+
 				var encryptionOptions = new Dictionary<string, object>();
 
 				encryptionOptions.Add("generate_key", EncryptionOptions.GenerateKey);
@@ -133,7 +138,7 @@ namespace ISI.Extensions.TrueNAS.SerializableModels.JsonRpc
 				encryptionOptions.Add("passphrase", EncryptionOptions.PassPhrase);
 				encryptionOptions.Add("key", EncryptionOptions.Key);
 
-				return encryptionOptions;
+				return new Newtonsoft.Json.Linq.JArray(encryptionOptions.Select(kvp => new Newtonsoft.Json.Linq.JObject(new Newtonsoft.Json.Linq.JProperty(kvp.Key, kvp.Value))));
 			}
 			set
 			{
@@ -141,23 +146,28 @@ namespace ISI.Extensions.TrueNAS.SerializableModels.JsonRpc
 
 				if (value != null)
 				{
-					if (value.TryGetValue("generate_key", out var generateKeyValue))
+					var keyValues = value
+						.Children<Newtonsoft.Json.Linq.JObject>()
+						.SelectMany(jObject => jObject.Properties())
+						.ToDictionary(prop => prop.Name, prop => prop.Value, StringComparer.InvariantCultureIgnoreCase);
+
+					if (keyValues.TryGetValue("generate_key", out var generateKeyValue))
 					{
 						EncryptionOptions.GenerateKey = $"{generateKeyValue}".ToBoolean();
 					}
-					if (value.TryGetValue("Pbkdf2iters", out var pbkdf2itersKeyValue))
+					if (keyValues.TryGetValue("Pbkdf2iters", out var pbkdf2itersKeyValue))
 					{
 						EncryptionOptions.Pbkdf2iters = $"{pbkdf2itersKeyValue}".ToLong();
 					}
-					if (value.TryGetValue("algorithm", out var algorithmKeyValue))
+					if (keyValues.TryGetValue("algorithm", out var algorithmKeyValue))
 					{
 						EncryptionOptions.Algorithm = ISI.Extensions.Enum<PoolDatasetEncryptionAlgorithm>.Parse($"{algorithmKeyValue}");
 					}
-					if (value.TryGetValue("passphrase", out var passPhraseValue))
+					if (keyValues.TryGetValue("passphrase", out var passPhraseValue))
 					{
 						EncryptionOptions.PassPhrase = $"{passPhraseValue}";
 					}
-					if (value.TryGetValue("key", out var keyValue))
+					if (keyValues.TryGetValue("key", out var keyValue))
 					{
 						EncryptionOptions.Key = $"{keyValue}";
 					}
@@ -165,13 +175,13 @@ namespace ISI.Extensions.TrueNAS.SerializableModels.JsonRpc
 			}
 		}
 		[IgnoreDataMember]
-		public PoolDatasetCreateVolumeRequestEncryptionOptions EncryptionOptions { get; set; } = new();
+		public PoolDatasetCreateRequestEncryptionOptions EncryptionOptions { get; set; } = new();
 
 		[DataMember(Name = "encryption", EmitDefaultValue = false)]
 		public bool Encryption { get; set; }
 
 		[DataMember(Name = "inherit_encryption", EmitDefaultValue = false)]
-		public bool InheritEncryption { get; set; }
+		public bool InheritEncryption { get; set; } = true;
 
 		[DataMember(Name = "user_properties", EmitDefaultValue = false)]
 		public Dictionary<string, string> UserProperties { get; set; }
@@ -199,13 +209,240 @@ namespace ISI.Extensions.TrueNAS.SerializableModels.JsonRpc
 		public PoolDatasetVolumeBlockSize VolumeBlockSize { get; set; }
 	}
 
-	public class PoolDatasetCreateVolumeRequestEncryptionOptions
+	[DataContract]
+	public class PoolDatasetCreateFileSystemRequest : IPoolDatasetCreateRequest
+	{
+		[DataMember(Name = "name", EmitDefaultValue = false)]
+		public string Name { get; set; }
+
+		[DataMember(Name = "comments", EmitDefaultValue = false)]
+		public string Comments { get; set; }
+
+		[DataMember(Name = "sync", EmitDefaultValue = false)]
+		public string __SynchronousWriteBehavior { get => SynchronousWriteBehavior.GetAbbreviation(); set => SynchronousWriteBehavior = ISI.Extensions.Enum<PoolDatasetSynchronousWriteBehavior>.Parse(value); }
+		[IgnoreDataMember]
+		public PoolDatasetSynchronousWriteBehavior SynchronousWriteBehavior { get; set; }
+
+		[DataMember(Name = "snapdev", EmitDefaultValue = false)]
+		public string __VolumeSnapshotVisibility { get => VolumeSnapshotVisibility.GetAbbreviation(); set => VolumeSnapshotVisibility = ISI.Extensions.Enum<PoolDatasetVolumeSnapshotVisibility>.Parse(value); }
+		[IgnoreDataMember]
+		public PoolDatasetVolumeSnapshotVisibility VolumeSnapshotVisibility { get; set; }
+
+		[DataMember(Name = "compression", EmitDefaultValue = false)]
+		public string __Compression { get => Compression.GetAbbreviation(); set => Compression = ISI.Extensions.Enum<PoolDatasetCompression>.Parse(value); }
+		[IgnoreDataMember]
+		public PoolDatasetCompression Compression { get; set; }
+
+		[DataMember(Name = "exec", EmitDefaultValue = false)]
+		public string __PoolDatasetExecution { get => PoolDatasetExecution.GetAbbreviation(); set => PoolDatasetExecution = ISI.Extensions.Enum<PoolDatasetExecution>.Parse(value); }
+		[IgnoreDataMember]
+		public PoolDatasetExecution PoolDatasetExecution { get; set; }
+
+		[DataMember(Name = "managedby", EmitDefaultValue = false)]
+		public string ManagedBy { get; set; }
+
+		[DataMember(Name = "quota_warning", EmitDefaultValue = false)]
+		public object __QuotaWarning { get => (QuotaWarning.HasValue ? QuotaWarning.Value : "INHERIT"); set => QuotaWarning = $"{value}".ToIntNullable(); }
+		[IgnoreDataMember]
+		public int? QuotaWarning { get; set; }
+
+		[DataMember(Name = "quota_critical", EmitDefaultValue = false)]
+		public object __QuotaCritical { get => (QuotaCritical.HasValue ? QuotaCritical.Value : "INHERIT"); set => QuotaCritical = $"{value}".ToIntNullable(); }
+		[IgnoreDataMember]
+		public int? QuotaCritical { get; set; }
+
+		[DataMember(Name = "refquota_warning", EmitDefaultValue = false)]
+		public object __RefQuotaWarning { get => (RefQuotaWarning.HasValue ? RefQuotaWarning.Value : "INHERIT"); set => RefQuotaWarning = $"{value}".ToIntNullable(); }
+		[IgnoreDataMember]
+		public int? RefQuotaWarning { get; set; }
+
+		[DataMember(Name = "refquota_critical", EmitDefaultValue = false)]
+		public object __RefQuotaCritical { get => (RefQuotaCritical.HasValue ? RefQuotaCritical.Value : "INHERIT"); set => RefQuotaCritical = $"{value}".ToIntNullable(); }
+		[IgnoreDataMember]
+		public int? RefQuotaCritical { get; set; }
+
+		[DataMember(Name = "reservation", EmitDefaultValue = false)]
+		public long DiskSpaceGuaranteedInBytes { get; set; }
+
+		[DataMember(Name = "refreservation", EmitDefaultValue = false)]
+		public int RefReservation { get; set; }
+
+		[DataMember(Name = "special_small_block_size", EmitDefaultValue = false)]
+		public object __SpecialSmallBlockSize { get => (SpecialSmallBlockSize.HasValue ? SpecialSmallBlockSize.Value : "INHERIT"); set => SpecialSmallBlockSize = $"{value}".ToIntNullable(); }
+		[IgnoreDataMember]
+		public int? SpecialSmallBlockSize { get; set; }
+
+		[DataMember(Name = "copies", EmitDefaultValue = false)]
+		public object __Copies { get => (Copies.HasValue ? Copies.Value : "INHERIT"); set => Copies = $"{value}".ToIntNullable(); }
+		[IgnoreDataMember]
+		public int? Copies { get; set; }
+
+		[DataMember(Name = "snapdir", EmitDefaultValue = false)]
+		public string __SnapShotVisibility { get => SnapShotVisibility.GetAbbreviation(); set => SnapShotVisibility = ISI.Extensions.Enum<PoolDatasetSnapShotVisibility>.Parse(value); }
+		[IgnoreDataMember]
+		public PoolDatasetSnapShotVisibility SnapShotVisibility { get; set; }
+
+		[DataMember(Name = "deduplication", EmitDefaultValue = false)]
+		public string __Deduplication { get => Deduplication.GetAbbreviation(); set => Deduplication = ISI.Extensions.Enum<PoolDatasetDeduplication>.Parse(value); }
+		[IgnoreDataMember]
+		public PoolDatasetDeduplication Deduplication { get; set; }
+
+		[DataMember(Name = "checksum", EmitDefaultValue = false)]
+		public string __Checksum { get => Checksum.GetAbbreviation(); set => Checksum = ISI.Extensions.Enum<PoolDatasetChecksum>.Parse(value); }
+		[IgnoreDataMember]
+		public PoolDatasetChecksum Checksum { get; set; }
+
+		[DataMember(Name = "readonly", EmitDefaultValue = false)]
+		public string __ReadOnly { get => ReadOnly.GetAbbreviation(); set => ReadOnly = ISI.Extensions.Enum<PoolDatasetReadOnly>.Parse(value); }
+		[IgnoreDataMember]
+		public PoolDatasetReadOnly ReadOnly { get; set; }
+
+		[DataMember(Name = "share_type", EmitDefaultValue = false)]
+		public string __ShareType { get => ShareType.GetAbbreviation(); set => ShareType = ISI.Extensions.Enum<PoolDatasetShareType>.Parse(value); }
+		[IgnoreDataMember]
+		public PoolDatasetShareType ShareType { get; set; }
+
+		[DataMember(Name = "encryption_options", EmitDefaultValue = false)]
+		public Newtonsoft.Json.Linq.JArray __EncryptionOptions
+		{
+			get
+			{
+				if (InheritEncryption)
+				{
+					return null;
+				}
+
+				var encryptionOptions = new Dictionary<string, object>();
+
+				encryptionOptions.Add("generate_key", EncryptionOptions.GenerateKey);
+				encryptionOptions.Add("pbkdf2iters", EncryptionOptions.Pbkdf2iters);
+				encryptionOptions.Add("algorithm", EncryptionOptions.Algorithm.GetAbbreviation());
+				encryptionOptions.Add("passphrase", EncryptionOptions.PassPhrase);
+				encryptionOptions.Add("key", EncryptionOptions.Key);
+
+				return new Newtonsoft.Json.Linq.JArray(encryptionOptions.Select(kvp => new Newtonsoft.Json.Linq.JObject(new Newtonsoft.Json.Linq.JProperty(kvp.Key, kvp.Value))));
+			}
+			set
+			{
+				EncryptionOptions = new();
+
+				if (value != null)
+				{
+					var keyValues = value
+						.Children<Newtonsoft.Json.Linq.JObject>()
+						.SelectMany(jObject => jObject.Properties())
+						.ToDictionary(prop => prop.Name, prop => prop.Value, StringComparer.InvariantCultureIgnoreCase);
+
+					if (keyValues.TryGetValue("generate_key", out var generateKeyValue))
+					{
+						EncryptionOptions.GenerateKey = $"{generateKeyValue}".ToBoolean();
+					}
+					if (keyValues.TryGetValue("Pbkdf2iters", out var pbkdf2itersKeyValue))
+					{
+						EncryptionOptions.Pbkdf2iters = $"{pbkdf2itersKeyValue}".ToLong();
+					}
+					if (keyValues.TryGetValue("algorithm", out var algorithmKeyValue))
+					{
+						EncryptionOptions.Algorithm = ISI.Extensions.Enum<PoolDatasetEncryptionAlgorithm>.Parse($"{algorithmKeyValue}");
+					}
+					if (keyValues.TryGetValue("passphrase", out var passPhraseValue))
+					{
+						EncryptionOptions.PassPhrase = $"{passPhraseValue}";
+					}
+					if (keyValues.TryGetValue("key", out var keyValue))
+					{
+						EncryptionOptions.Key = $"{keyValue}";
+					}
+				}
+			}
+		}
+		[IgnoreDataMember]
+		public PoolDatasetCreateRequestEncryptionOptions EncryptionOptions { get; set; } = new();
+
+		[DataMember(Name = "encryption", EmitDefaultValue = false)]
+		public bool Encryption { get; set; }
+
+		[DataMember(Name = "inherit_encryption", EmitDefaultValue = false)]
+		public bool InheritEncryption { get; set; } = true;
+
+		[DataMember(Name = "user_properties", EmitDefaultValue = false)]
+		public Dictionary<string, string> UserProperties { get; set; }
+
+		[DataMember(Name = "create_ancestors", EmitDefaultValue = false)]
+		public bool CreateAncestors { get; set; }
+
+		[DataMember(Name = "type", EmitDefaultValue = false)]
+		public string __DatasetType { get => DatasetType.GetAbbreviation(); set => DatasetType = ISI.Extensions.Enum<PoolDatasetType>.Parse(value); }
+		[IgnoreDataMember]
+		public PoolDatasetType DatasetType { get; set; } = PoolDatasetType.FileSystem;
+
+		[DataMember(Name = "aclmode", EmitDefaultValue = false)]
+		public string __AclMode { get => AclMode.GetAbbreviation(); set => AclMode = ISI.Extensions.Enum<PoolDatasetAclMode>.Parse(value); }
+		[IgnoreDataMember]
+		public PoolDatasetAclMode AclMode { get; set; }
+
+		[DataMember(Name = "acltype", EmitDefaultValue = false)]
+		public string __AclType { get => AclType.GetAbbreviation(); set => AclType = ISI.Extensions.Enum<PoolDatasetAclType>.Parse(value); }
+		[IgnoreDataMember]
+		public PoolDatasetAclType AclType { get; set; }
+
+		[DataMember(Name = "atime", EmitDefaultValue = false)]
+		public string __AccessTime { get => AccessTime.GetAbbreviation(); set => AccessTime = ISI.Extensions.Enum<PoolDatasetAccessTime>.Parse(value); }
+		[IgnoreDataMember]
+		public PoolDatasetAccessTime AccessTime { get; set; }
+
+		[DataMember(Name = "casesensitivity", EmitDefaultValue = false)]
+		public string __CaseSensitivity { get => CaseSensitivity.GetAbbreviation(); set => CaseSensitivity = ISI.Extensions.Enum<PoolDatasetCaseSensitivity>.Parse(value); }
+		[IgnoreDataMember]
+		public PoolDatasetCaseSensitivity CaseSensitivity { get; set; }
+
+		[DataMember(Name = "quota", EmitDefaultValue = false)]
+		public int? Quota { get; set; }
+
+		[DataMember(Name = "refquota", EmitDefaultValue = false)]
+		public int? RefQuota { get; set; }
+
+		[DataMember(Name = "recordsize", EmitDefaultValue = false)]
+		public string RecordSize { get; set; }
+	}
+
+	public class PoolDatasetCreateRequestEncryptionOptions
 	{
 		public bool GenerateKey { get; set; }
 		public long Pbkdf2iters { get; set; } = 350000;
 		public PoolDatasetEncryptionAlgorithm Algorithm { get; set; } = PoolDatasetEncryptionAlgorithm.AES_256_GCM;
 		public string PassPhrase { get; set; }
 		public string Key { get; set; }
+	}
+
+	public enum PoolDatasetCaseSensitivity
+	{
+		[ISI.Extensions.Enum("Inherit", "INHERIT")] Inherit,
+		[ISI.Extensions.Enum("Sensitive", "SENSITIVE")] Sensitive,
+		[ISI.Extensions.Enum("Insensitive", "INSENSITIVE")] Insensitive,
+	}
+
+	public enum PoolDatasetAccessTime
+	{
+		[ISI.Extensions.Enum("Inherit", "INHERIT")] Inherit,
+		[ISI.Extensions.Enum("On", "ON")] On,
+		[ISI.Extensions.Enum("Off", "OFF")] Off,
+	}
+
+	public enum PoolDatasetAclType
+	{
+		[ISI.Extensions.Enum("Inherit", "INHERIT")] Inherit,
+		[ISI.Extensions.Enum("Off", "OFF")] Off,
+		[ISI.Extensions.Enum("NFSV4", "NFSV4")] NFSV4,
+		[ISI.Extensions.Enum("POSIX", "POSIX")] POSIX,
+	}
+
+	public enum PoolDatasetAclMode
+	{
+		[ISI.Extensions.Enum("Inherit", "INHERIT")] Inherit,
+		[ISI.Extensions.Enum("Pass Through", "PASSTHROUGH")] PassThrough,
+		[ISI.Extensions.Enum("Restricted", "RESTRICTED")] Restricted,
+		[ISI.Extensions.Enum("Discard", "DISCARD")] Discard,
 	}
 
 	public enum PoolDatasetType
@@ -216,14 +453,14 @@ namespace ISI.Extensions.TrueNAS.SerializableModels.JsonRpc
 
 	public enum PoolDatasetVolumeBlockSize
 	{
-		[ISI.Extensions.Enum("128K", "128K")] _128K,
-		[ISI.Extensions.Enum("64K", "64K")] _64K,
-		[ISI.Extensions.Enum("32K", "32K")] _32K,
-		[ISI.Extensions.Enum("16K", "16K")] _16K,
-		[ISI.Extensions.Enum("8K", "8K")] _8K,
-		[ISI.Extensions.Enum("4K", "4K")] _4K,
-		[ISI.Extensions.Enum("2K", "2K")] _2K,
-		[ISI.Extensions.Enum("1K", "1K")] _1K,
+		[ISI.Extensions.Enum("128K", "128K", ["131072", "131,072"])] _128K,
+		[ISI.Extensions.Enum("64K", "64K", ["65536", "65,536"])] _64K,
+		[ISI.Extensions.Enum("32K", "32K", ["32768", "32,768"])] _32K,
+		[ISI.Extensions.Enum("16K", "16K", ["16384", "16,384"])] _16K,
+		[ISI.Extensions.Enum("8K", "8K", ["8192", "8,192"])] _8K,
+		[ISI.Extensions.Enum("4K", "4K", ["4096", "4,096"])] _4K,
+		[ISI.Extensions.Enum("2K", "2K", ["2048", "2,048"])] _2K,
+		[ISI.Extensions.Enum("1K", "1K", ["1024", "1,024"])] _1K,
 		[ISI.Extensions.Enum("512B", "512B")] _512B,
 		[ISI.Extensions.Enum("512", "512")] _512,
 	}

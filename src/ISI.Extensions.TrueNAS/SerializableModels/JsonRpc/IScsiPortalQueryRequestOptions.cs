@@ -24,18 +24,30 @@ using System.Runtime.Serialization;
 namespace ISI.Extensions.TrueNAS.SerializableModels.JsonRpc
 {
 	[DataContract]
-	public class IScsiTargetExtentCreateResponse
+	public class IScsiPortalQueryRequestOptions
 	{
-		[DataMember(Name = "id", EmitDefaultValue = false)]
-		public int ExtentTargetId { get; set; }
+		[DataMember(Name = "extra", EmitDefaultValue = false)]
+		public object Extra { get; set; }
 
-		[DataMember(Name = "target", EmitDefaultValue = false)]
-		public int TargetId { get; set; }
+		[DataMember(Name = "order_by", EmitDefaultValue = false)]
+		public string[] OrderBy { get; set; }
 
-		[DataMember(Name = "lunid", EmitDefaultValue = false)]
-		public int LunId { get; set; }
+		[DataMember(Name = "select", EmitDefaultValue = false)]
+		public string[] Select { get; set; }
 
-		[DataMember(Name = "extent", EmitDefaultValue = false)]
-		public int ExtentId { get; set; }
+		[DataMember(Name = "count", EmitDefaultValue = false)]
+		public bool ShowCount { get; set; }
+
+		[DataMember(Name = "get", EmitDefaultValue = false)]
+		public bool ReturnJustTheFirstResult { get; set; }
+
+		[DataMember(Name = "offset", EmitDefaultValue = false)]
+		public int Skip { get; set; } = 0;
+
+		[DataMember(Name = "limit", EmitDefaultValue = false)]
+		public int Limit { get; set; } = 0;
+
+		[DataMember(Name = "force_sql_filters", EmitDefaultValue = false)]
+		public bool ForceSqlFilters { get; set; }
 	}
 }

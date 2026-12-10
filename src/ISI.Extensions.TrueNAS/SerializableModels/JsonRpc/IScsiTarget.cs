@@ -16,16 +16,19 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.Serialization;
 using System.Text;
 using System.Threading.Tasks;
 using ISI.Extensions.Extensions;
-using System.Runtime.Serialization;
 
 namespace ISI.Extensions.TrueNAS.SerializableModels.JsonRpc
 {
 	[DataContract]
-	public class IScsiExtentTargetRequest
+	public class IScsiTarget
 	{
+		[DataMember(Name = "id", EmitDefaultValue = false)]
+		public int TargetId { get; set; }
+
 		[DataMember(Name = "name", EmitDefaultValue = false)]
 		public string Name { get; set; }
 
@@ -38,79 +41,30 @@ namespace ISI.Extensions.TrueNAS.SerializableModels.JsonRpc
 		public IScsiTargetMode TargetMode { get; set; }
 
 		[DataMember(Name = "groups", EmitDefaultValue = false)]
-		public Dictionary<string, object> __Groups
-		{
-			get
-			{
-				var groups = new Dictionary<string, object>();
-
-				if (Groups.PortalId.HasValue)
-				{
-					groups.Add("portal", Groups.PortalId);
-				}
-				if (Groups.Initiator.HasValue)
-				{
-					groups.Add("initiator", Groups.Initiator);
-				}
-				groups.Add("authmethod", Groups.AuthenticationMethod.GetAbbreviation());
-				if (Groups.AuthenticationCredentialId.HasValue)
-				{
-					groups.Add("auth", Groups.AuthenticationCredentialId);
-				}
-
-				return groups;
-			}
-			set
-			{
-				Groups = new();
-
-				if (value != null)
-				{
-					if (value.TryGetValue("portal", out var portalValue))
-					{
-						Groups.PortalId = $"{portalValue}".ToIntNullable();
-					}
-					if (value.TryGetValue("initiator", out var initiatorValue))
-					{
-						Groups.Initiator = $"{initiatorValue}".ToIntNullable();
-					}
-					if (value.TryGetValue("authmethod", out var authenticationMethodValue))
-					{
-						Groups.AuthenticationMethod = ISI.Extensions.Enum<IScsiTargetAuthenticationMethod>.Parse($"{authenticationMethodValue}");
-					}
-					if (value.TryGetValue("auth", out var authenticationCredentialIdValue))
-					{
-						Groups.AuthenticationCredentialId = $"{authenticationCredentialIdValue}".ToIntNullable();
-					}
-				}
-			}
-		}
-		[IgnoreDataMember] 
-		public IScsiExtentTargetRequestGroups Groups { get; set; } = new();
+		public IScsiTargetGroup[] Groups { get; set; }
 
 		[DataMember(Name = "auth_networks", EmitDefaultValue = false)]
 		public string[] AuthorizedNetworks { get; set; }
+
+		[DataMember(Name = "rel_tgt_id", EmitDefaultValue = false)]
+		public int RelativeTargetId { get; set; }
 	}
 
-	public class IScsiExtentTargetRequestGroups
+	[DataContract]
+	public class IScsiTargetGroup
 	{
-		public int? PortalId { get; set; }
+		[DataMember(Name = "portal", EmitDefaultValue = false)]
+		public int PortalId { get; set; }
+
+		[DataMember(Name = "initiator", EmitDefaultValue = false)]
 		public int? Initiator { get; set; }
+
+		[DataMember(Name = "authmethod", EmitDefaultValue = false)]
+		public string __AuthenticationMethod { get => AuthenticationMethod.GetAbbreviation(); set => AuthenticationMethod = ISI.Extensions.Enum<IScsiTargetAuthenticationMethod>.Parse(value); }
+		[IgnoreDataMember]
 		public IScsiTargetAuthenticationMethod AuthenticationMethod { get; set; }
+
+		[DataMember(Name = "auth", EmitDefaultValue = false)]
 		public int? AuthenticationCredentialId { get; set; }
-	}
-
-	public enum IScsiTargetMode
-	{
-		[ISI.Extensions.Enum("IScsi", "ISCSI")] IScsi,
-		[ISI.Extensions.Enum("FC", "FC")] FC,
-		[ISI.Extensions.Enum("Both", "BOTH")] Both,
-	}
-
-	public enum IScsiTargetAuthenticationMethod
-	{
-		[ISI.Extensions.Enum("None", "NONE")] None,
-		[ISI.Extensions.Enum("Chap", "CHAP")] Chap,
-		[ISI.Extensions.Enum("Chap Mutual", "CHAP_MUTUAL")] ChapMutual,
 	}
 }

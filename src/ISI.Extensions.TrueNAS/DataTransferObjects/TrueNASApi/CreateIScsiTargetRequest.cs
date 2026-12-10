@@ -28,8 +28,11 @@ namespace ISI.Extensions.TrueNAS.DataTransferObjects.TrueNASApi
 		public string TrueNASUserName { get; set; }
 		public string TrueNASApiKey { get; set; }
 
+		public string PortalIpAddress { get; set; }
 		public string PoolName { get; set; }
 		public string TargetName { get; set; }
+
+		public long VolumeSizeInBytes { get; set; }
 
 		public CreateIScsiTargetRequestExtentBlockSize BlockSize { get; set; } = CreateIScsiTargetRequestExtentBlockSize._4096Bytes;
 		public string Comment { get; set; }
@@ -37,7 +40,6 @@ namespace ISI.Extensions.TrueNAS.DataTransferObjects.TrueNASApi
 		public bool XenCompatibility { get; set; }
 		public CreateIScsiTargetRequestExtentReportedRpm ReportedRpm { get; set; } = CreateIScsiTargetRequestExtentReportedRpm.SSD;
 
-		public int? PortalId { get; set; }
 		public int? Initiator { get; set; }
 	}
 

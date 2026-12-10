@@ -24,5 +24,18 @@ namespace ISI.Extensions.TrueNAS.DataTransferObjects.TrueNASApi
 {
 	public class CreateIScsiTargetResponse
 	{
+		public string[] PortalListenIpChoices { get; set; }
+
+		public string TargetIqn { get; set; }
+		public bool TargetIqnAlreadyExist { get; set; }
+
+		public string DatasetPath { get; set; }
+		public bool DatasetAlreadyExist { get; set; }
+
+		public int TargetId { get; set; }
+		public bool TargetAlreadyExist { get; set; }
+
+		public int ExtentId { get; set; }
+		public bool ExtentAlreadyExist { get; set; }
 	}
 }

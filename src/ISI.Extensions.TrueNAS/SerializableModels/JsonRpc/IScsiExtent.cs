@@ -24,7 +24,7 @@ using System.Runtime.Serialization;
 namespace ISI.Extensions.TrueNAS.SerializableModels.JsonRpc
 {
 	[DataContract]
-	public class IScsiExtentCreateResponse
+	public class IScsiExtent
 	{
 		[DataMember(Name = "id", EmitDefaultValue = false)]
 		public int ExtentId { get; set; }

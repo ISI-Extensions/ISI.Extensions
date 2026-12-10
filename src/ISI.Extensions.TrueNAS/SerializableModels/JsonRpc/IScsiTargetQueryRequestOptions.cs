@@ -12,50 +12,42 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 #endregion
-
+ 
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.Serialization;
 using System.Text;
 using System.Threading.Tasks;
 using ISI.Extensions.Extensions;
+using System.Runtime.Serialization;
 
 namespace ISI.Extensions.TrueNAS.SerializableModels.JsonRpc
 {
 	[DataContract]
-	public class PoolDatasetCreateResponse
+	public class IScsiTargetQueryRequestOptions
 	{
-		[DataMember(Name = "id", EmitDefaultValue = false)]
-		public string DatasetId { get; set; }
+		[DataMember(Name = "extra", EmitDefaultValue = false)]
+		public object Extra { get; set; }
 
-		[DataMember(Name = "type", EmitDefaultValue = false)]
-		public string __DatasetType { get => DatasetType.GetAbbreviation(); set => DatasetType = ISI.Extensions.Enum<PoolDatasetType>.Parse(value); }
-		[IgnoreDataMember]
-		public PoolDatasetType DatasetType { get; set; }
+		[DataMember(Name = "order_by", EmitDefaultValue = false)]
+		public string[] OrderBy { get; set; }
 
-		[DataMember(Name = "name", EmitDefaultValue = false)]
-		public string Name { get; set; }
+		[DataMember(Name = "select", EmitDefaultValue = false)]
+		public string[] Select { get; set; }
 
-		[DataMember(Name = "pool", EmitDefaultValue = false)]
-		public string Pool { get; set; }
+		[DataMember(Name = "count", EmitDefaultValue = false)]
+		public bool ShowCount { get; set; }
 
-		[DataMember(Name = "encrypted", EmitDefaultValue = false)]
-		public bool Encrypted { get; set; }
+		[DataMember(Name = "get", EmitDefaultValue = false)]
+		public bool ReturnJustTheFirstResult { get; set; }
 
-		[DataMember(Name = "encryption_root", EmitDefaultValue = false)]
-		public string EncryptionRoot { get; set; }
+		[DataMember(Name = "offset", EmitDefaultValue = false)]
+		public int Skip { get; set; } = 0;
 
-		[DataMember(Name = "key_loaded", EmitDefaultValue = false)]
-		public bool? KeyLoaded { get; set; }
+		[DataMember(Name = "limit", EmitDefaultValue = false)]
+		public int Limit { get; set; } = 0;
 
-		//[DataMember(Name = "user_properties", EmitDefaultValue = false)]
-		//public Dictionary<string, string> UserProperties { get; set; }
-
-		[DataMember(Name = "locked", EmitDefaultValue = false)]
-		public bool Locked { get; set; }
-
-		[DataMember(Name = "mountpoint", EmitDefaultValue = false)]
-		public string MountPoint { get; set; }
+		[DataMember(Name = "force_sql_filters", EmitDefaultValue = false)]
+		public bool ForceSqlFilters { get; set; }
 	}
 }

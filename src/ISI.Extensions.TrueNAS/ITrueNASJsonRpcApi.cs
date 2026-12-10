@@ -26,7 +26,7 @@ namespace ISI.Extensions.TrueNAS
 	internal interface ITrueNASJsonRpcApi
 	{
 		[StreamJsonRpc.JsonRpcMethod("auth.login_ex")]
-		Task<SerializableDTOs.LoginResponse> LoginAsync(SerializableDTOs.LoginRequest login_data);
+		Task<SerializableDTOs.LoginResponse> LoginAsync(SerializableDTOs.LoginRequest request);
 
 		[StreamJsonRpc.JsonRpcMethod("system.info")]
 		Task<SerializableDTOs.GetSystemInfoResponse> GetSystemInfoAsync();
@@ -38,11 +38,11 @@ namespace ISI.Extensions.TrueNAS
 		Task<SerializableDTOs.GetSystemConfigGeneralResponse> GetSystemConfigGeneralAsync();
 
 		[StreamJsonRpc.JsonRpcMethod("system.general.update")]
-		Task<SerializableDTOs.SetSystemConfigGeneralResponse> SetSystemConfigGeneralAsync(SerializableDTOs.SetSystemConfigGeneralRequest general_settings);
+		Task<SerializableDTOs.SetSystemConfigGeneralResponse> SetSystemConfigGeneralAsync(SerializableDTOs.SetSystemConfigGeneralRequest request);
 
 		[StreamJsonRpc.JsonRpcMethod("certificate.create")]
-		Task<object> CreateCertificateAsync(SerializableDTOs.CreateCertificateRequest certificate_create);
-		//Task<SerializableDTOs.CreateCertificateResponse> CreateCertificateAsync(SerializableDTOs.CreateCertificateRequest certificate_create);
+		Task<object> CreateCertificateAsync(SerializableDTOs.CreateCertificateRequest request);
+		//Task<SerializableDTOs.CreateCertificateResponse> CreateCertificateAsync(SerializableDTOs.CreateCertificateRequest request);
 
 		[StreamJsonRpc.JsonRpcMethod("certificate.delete")]
 		Task<bool> DeleteCertificateAsync(int id, bool force);
@@ -53,17 +53,58 @@ namespace ISI.Extensions.TrueNAS
 
 
 
+
+		[StreamJsonRpc.JsonRpcMethod("pool.dataset.query")]
+		Task<SerializableDTOs.PoolDataset[]> PoolDatasetQueryAsync(object[] requestFilters, SerializableDTOs.PoolDatasetQueryRequestOptions requestOptions);
+
 		[StreamJsonRpc.JsonRpcMethod("pool.dataset.create")]
-		Task<SerializableDTOs.PoolDatasetCreateResponse> PoolDatasetCreateAsync(SerializableDTOs.IPoolDatasetCreateRequest pool_dataset_create);
-		//Task<object> PoolDatasetCreateAsync(SerializableDTOs.IPoolDatasetCreateRequest pool_dataset_create);
+		Task<SerializableDTOs.PoolDataset> PoolDatasetCreateAsync(SerializableDTOs.IPoolDatasetCreateRequest request);
+
+		
+		
+		
+		[StreamJsonRpc.JsonRpcMethod("iscsi.global.config")]
+		Task<SerializableDTOs.IScsiGlobalConfigResponse> IScsiGlobalConfigAsync();
+
+		[StreamJsonRpc.JsonRpcMethod("iscsi.portal.listen_ip_choices")]
+		Task<Dictionary<string, string>> IScsiPortalListenIpChoicesAsync();
+		//Task<SerializableDTOs.IScsiPortalListenIpChoicesResponse> IScsiPortalListenIpChoicesAsync();
+
+		
+		
+		
+		[StreamJsonRpc.JsonRpcMethod("iscsi.portal.query")]
+		Task<SerializableDTOs.IScsiPortal[]> IScsiPortalQueryAsync(object[] requestFilters, SerializableDTOs.IScsiPortalQueryRequestOptions requestOptions);
+
+		[StreamJsonRpc.JsonRpcMethod("iscsi.portal.create")]
+		Task<SerializableDTOs.IScsiPortal> IScsiPortalCreateAsync(SerializableDTOs.IScsiPortalCreateRequest request);
+
+
+
+
+		[StreamJsonRpc.JsonRpcMethod("iscsi.extent.query")]
+		Task<SerializableDTOs.IScsiExtent[]> IScsiExtentQueryAsync(object[] requestFilters, SerializableDTOs.IScsiExtentQueryRequestOptions requestOptions);
 
 		[StreamJsonRpc.JsonRpcMethod("iscsi.extent.create")]
-		Task<SerializableDTOs.IScsiExtentCreateResponse> IScsiExtentCreateAsync(SerializableDTOs.IScsiExtentCreateRequest iscsi_extent_create);
+		Task<SerializableDTOs.IScsiExtent> IScsiExtentCreateAsync(SerializableDTOs.IScsiExtentCreateRequest request);
+
+
+
+
+		[StreamJsonRpc.JsonRpcMethod("iscsi.target.query")]
+		Task<SerializableDTOs.IScsiTarget[]> IScsiTargetQueryAsync(object[] requestFilters, SerializableDTOs.IScsiTargetQueryRequestOptions request);
 
 		[StreamJsonRpc.JsonRpcMethod("iscsi.target.create")]
-		Task<SerializableDTOs.IScsiExtentTargetResponse> IScsiExtentTargetAsync(SerializableDTOs.IScsiExtentTargetRequest iscsi_target_create);
+		Task<SerializableDTOs.IScsiTarget> IScsiTargetCreateAsync(SerializableDTOs.IScsiTargetCreateRequest request);
+
+
+
+
+
+		[StreamJsonRpc.JsonRpcMethod("iscsi.targetextent.query")]
+		Task<SerializableDTOs.IScsiTargetExtent[]> IScsiTargetExtentQueryAsync(object[] requestFilters, SerializableDTOs.IScsiTargetExtentQueryRequestOptions request);
 
 		[StreamJsonRpc.JsonRpcMethod("iscsi.targetextent.create")]
-		Task<SerializableDTOs.IScsiTargetExtentCreateResponse> IScsiTargetExtentCreateAsync(SerializableDTOs.IScsiTargetExtentCreateRequest iscsi_target_extent_create);
+		Task<SerializableDTOs.IScsiTargetExtent> IScsiTargetExtentCreateAsync(SerializableDTOs.IScsiTargetExtentCreateRequest request);
 	}
 }

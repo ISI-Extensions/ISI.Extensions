@@ -188,9 +188,10 @@ namespace ISI.Extensions.Tests
 				TrueNASApiUrl = trueNASApiUrl,
 				TrueNASUserName = trueNASUserName,
 				TrueNASApiKey = trueNASApiKey,
-				PortalId = 2,
+				PortalIpAddress = "0.0.0.0",
 				PoolName = "main-pool",
 				TargetName = "test-iscsi",
+				VolumeSizeInBytes = 1024 * 1024,
 			}).GetAwaiter().GetResult();
 		}
 	}

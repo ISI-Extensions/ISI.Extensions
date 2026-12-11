@@ -6,6 +6,7 @@
 
 Place this in editor:
 
+```
 {
     "Version": "2012-10-17",
     "Statement": [
@@ -23,7 +24,7 @@ Place this in editor:
         }
     ]
 }
-
+```
  
 ![iam policy editor](./readme.artwork/iam%20policy%20editor.png)
  

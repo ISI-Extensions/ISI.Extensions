@@ -85,13 +85,12 @@ namespace ISI.Extensions.TrueNAS
 					if (poolDataset == null)
 					{
 						var volumeBlockSize = request.BlockSize.GetAbbreviation().ToLong();
-						var volumeSizeInMegaBytesX = request.VolumeSizeInBytes % volumeBlockSize;
-						var volumeSizeInMegaBytes = (((request.VolumeSizeInBytes - volumeSizeInMegaBytesX) / volumeBlockSize) + (volumeSizeInMegaBytesX > 0 ? 1 : 0)) * volumeBlockSize;
+						var volumeSizeInBytes = (long)Math.Ceiling((decimal)request.VolumeSize.Value / volumeBlockSize) * volumeBlockSize;
 
 						poolDataset = await trueNASWebSocketApi.PoolDatasetCreateAsync(new ISI.Extensions.TrueNAS.SerializableModels.JsonRpc.PoolDatasetCreateVolumeRequest()
 						{
 							Name = poolDatasetPath,
-							VolumeSizeInBytes = volumeSizeInMegaBytes,
+							VolumeSizeInBytes = volumeSizeInBytes,
 							VolumeBlockSize = ISI.Extensions.Enum<ISI.Extensions.TrueNAS.SerializableModels.JsonRpc.PoolDatasetVolumeBlockSize>.Parse(request.BlockSize.GetAbbreviation()),
 						});
 					}
@@ -155,7 +154,7 @@ namespace ISI.Extensions.TrueNAS
 
 					response.TargetIqnAlreadyExist = (iscsiTargetExtent != null);
 
-					iscsiTargetExtent  ??= await trueNASWebSocketApi.IScsiTargetExtentCreateAsync(new()
+					iscsiTargetExtent ??= await trueNASWebSocketApi.IScsiTargetExtentCreateAsync(new()
 					{
 						TargetId = iscsiTarget.TargetId,
 						ExtentId = iscsiExtent.ExtentId,

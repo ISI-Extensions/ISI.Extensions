@@ -32,7 +32,7 @@ namespace ISI.Extensions.TrueNAS.DataTransferObjects.TrueNASApi
 		public string PoolName { get; set; }
 		public string TargetName { get; set; }
 
-		public long VolumeSizeInBytes { get; set; }
+		public ISI.Extensions.Bytes VolumeSize { get; set; }
 
 		public CreateIScsiTargetRequestExtentBlockSize BlockSize { get; set; } = CreateIScsiTargetRequestExtentBlockSize._4096Bytes;
 		public string Comment { get; set; }

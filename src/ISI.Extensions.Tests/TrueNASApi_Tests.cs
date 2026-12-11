@@ -191,7 +191,7 @@ namespace ISI.Extensions.Tests
 				PortalIpAddress = "0.0.0.0",
 				PoolName = "main-pool",
 				TargetName = "test-iscsi",
-				VolumeSizeInBytes = 1024 * 1024,
+				VolumeSize = Bytes.FromTeraBytes(2),
 			}).GetAwaiter().GetResult();
 		}
 	}

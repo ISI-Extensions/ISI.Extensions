@@ -12,6 +12,8 @@ Place this in editor:
         {
             "Effect": "Allow",
             "Action": [
+								"route53domains:ListDomains",
+                "route53domains:GetDomainDetail",
                 "route53:ListHostedZones",
                 "route53:GetHostedZone",
                 "route53:ChangeResourceRecordSets",

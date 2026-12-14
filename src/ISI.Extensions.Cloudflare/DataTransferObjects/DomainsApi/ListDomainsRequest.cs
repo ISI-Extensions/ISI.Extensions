@@ -26,6 +26,5 @@ namespace ISI.Extensions.Cloudflare.DataTransferObjects.DomainsApi
 	{
 		public string Url { get; set; }
 		public string ApiToken { get; set; }
-		public string AccountId { get; set; }
 	}
 }

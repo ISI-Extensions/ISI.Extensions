@@ -29,14 +29,16 @@ namespace ISI.Extensions.Cloudflare
 		{
 			var response = new DTOs.ListDomainsResponse();
 
-			var apiResponse = CloudflareApi.ListRegistrations(new()
+			var apiResponse = CloudflareApi.ListZones(new()
 			{
 				Url = request.Url,
 				ApiToken = request.ApiToken,
-				AccountId = request.AccountId,
 			});
 
-			response.DomainRecords = apiResponse.Domains;
+			response.DomainRecords = apiResponse.Zones.ToNullCheckedArray(zone => new ISI.Extensions.Dns.DomainRecord()
+			{
+				Domain = zone.Name,
+			});
 
 			return response;
 		}

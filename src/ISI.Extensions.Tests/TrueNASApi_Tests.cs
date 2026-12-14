@@ -190,8 +190,8 @@ namespace ISI.Extensions.Tests
 				TrueNASApiKey = trueNASApiKey,
 				PortalIpAddress = "0.0.0.0",
 				PoolName = "main-pool",
-				TargetName = "test-iscsi",
-				VolumeSize = Bytes.FromTeraBytes(2),
+				TargetName = "test-iscsi2",
+				VolumeSize = Bytes.FromTeraBytes(1),
 			}).GetAwaiter().GetResult();
 		}
 	}

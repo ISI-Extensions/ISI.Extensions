@@ -16,6 +16,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 using System;
 using System.Collections.Generic;
 using System.Text;
+using ISI.Extensions.Extensions;
 
 namespace ISI.Extensions
 {
@@ -32,6 +33,113 @@ namespace ISI.Extensions
 		public static Bytes FromGigaBytes(int gigaBytes) => gigaBytes * 1073741824;
 		public static Bytes FromTeraBytes(int teraBytes) => teraBytes * 1099511627776;
 
+		public static Bytes Parse(string value)
+		{
+			if (TryParse(value, out var bytes))
+			{
+				return bytes;
+			}
+
+			return null;
+		}
+
+		public string Formatted()
+		{
+			var teraBytes = TeraBytes;
+			if (teraBytes > 1)
+			{
+				return $"{teraBytes:F1}TB";
+			}
+
+			var gigaBytes = GigaBytes;
+			if (gigaBytes > 1)
+			{
+				return $"{gigaBytes:F1}GB";
+			}
+
+			var megaBytes = MegaBytes;
+			if (megaBytes > 1)
+			{
+				return $"{megaBytes:F1}MB";
+			}
+
+			var kiloBytes = KiloBytes;
+			if (kiloBytes > 1)
+			{
+				return $"{kiloBytes:F1}KB";
+			}
+
+			return $"{Value:N}B";
+		}
+
+		public static bool TryParse(string value, out Bytes bytes)
+		{
+			value = (value ?? string.Empty).Trim();
+
+			if (!string.IsNullOrWhiteSpace(value))
+			{
+				bool tryParse(string key, Func<int, Bytes> converter, out Bytes parsedBytes)
+				{
+					if (value.EndsWith(key, StringComparison.CurrentCultureIgnoreCase))
+					{
+						var intValue = value.TrimEnd(key).Trim().ToIntNullable();
+
+						if (intValue.HasValue)
+						{
+							parsedBytes = converter(intValue.Value);
+							return true;
+						}
+					}
+
+					parsedBytes = null;
+					return false;
+				}
+
+				if (tryParse("TB", FromTeraBytes, out bytes) || tryParse("T", FromTeraBytes, out bytes))
+				{
+					return true;
+				}
+				if (tryParse("GB", FromGigaBytes, out bytes) || tryParse("G", FromGigaBytes, out bytes))
+				{
+					return true;
+				}
+				if (tryParse("MB", FromMegaBytes, out bytes) || tryParse("M", FromMegaBytes, out bytes))
+				{
+					return true;
+				}
+				if (tryParse("KB", FromKiloBytes, out bytes) || tryParse("K", FromKiloBytes, out bytes))
+				{
+					return true;
+				}
+				if (value.EndsWith("B", StringComparison.CurrentCultureIgnoreCase))
+				{
+					var intValue = value.TrimEnd("B").Trim().ToIntNullable();
+
+					if (intValue.HasValue)
+					{
+						bytes = new Bytes(intValue.Value);
+						return true;
+					}
+				}
+				else
+				{
+					var intValue = value.ToIntNullable();
+
+					if (intValue.HasValue)
+					{
+						bytes = new Bytes(intValue.Value);
+						return true;
+					}
+				}
+			}
+
+			bytes = null;
+			return false;
+		}
+
+		public override string ToString() => Formatted();
+
 		public static implicit operator Bytes(long value) => new(value);
+		public static implicit operator Bytes(string value) => Parse(value);
 	}
 }

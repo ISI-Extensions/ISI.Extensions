@@ -24,6 +24,8 @@ namespace ISI.Extensions.Linux.DataTransferObjects.MountingApi
 {
 	public class ListBlockDevicesRequest
 	{
+		public string Partition { get; set; }
+
 		public ISI.Extensions.StatusTrackers.AddToLog AddToLog { get; set; }
 	}
 }

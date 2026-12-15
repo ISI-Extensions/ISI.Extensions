@@ -28,6 +28,7 @@ namespace ISI.Extensions.Linux.DataTransferObjects.MountingApi
 		public int PortalPort { get; set; } = 3260;
 		public string TargetName { get; set; }
 		public bool AddToStartUp { get; set; } = true;
+		public bool CreateAndFormatPartition { get; set; } = false;
 
 		public ISI.Extensions.StatusTrackers.AddToLog AddToLog { get; set; }
 	}

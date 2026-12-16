@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using ISI.Extensions.Extensions;
+using Microsoft.Extensions.Logging;
 using DTOs = ISI.Extensions.PfSense.DataTransferObjects.PfSenseApi;
 
 namespace ISI.Extensions.PfSense
@@ -39,6 +40,8 @@ namespace ISI.Extensions.PfSense
 			var logEntries = new List<DTOs.LogEntry>();
 			void addLog(string description)
 			{
+				Logger.LogInformation(description);
+
 				logEntries.Add(new DTOs.LogEntry()
 				{
 					DateTimeStampUtc = DateTimeStamper.CurrentDateTimeUtc(),
@@ -53,16 +56,22 @@ namespace ISI.Extensions.PfSense
 				using (var cmd = client.CreateCommand("8"))
 				{
 					var result = cmd.Execute();
+
+					addLog($"{cmd.CommandText} => {result}");
 				}
 
 				using (var cmd = client.CreateCommand($"rm -r {directoryName}"))
 				{
 					var result = cmd.Execute();
+
+					addLog($"{cmd.CommandText} => {result}");
 				}
 
 				using (var cmd = client.CreateCommand($"mkdir -p {directoryName}"))
 				{
 					var result = cmd.Execute();
+
+					addLog($"{cmd.CommandText} => {result}");
 				}
 
 				using (var scpClient = new Renci.SshNet.ScpClient(connectionInfo))
@@ -110,6 +119,8 @@ namespace ISI.Extensions.PfSense
 				using (var cmd = client.CreateCommand($"rm -r {directoryName}"))
 				{
 					var result = cmd.Execute();
+
+					addLog($"{cmd.CommandText} => {result}");
 				}
 			}
 			

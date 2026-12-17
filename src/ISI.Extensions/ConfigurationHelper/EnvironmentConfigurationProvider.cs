@@ -67,7 +67,17 @@ namespace ISI.Extensions.ConfigurationHelper
 				const string connectionStringPrefix = "CONNECTION_STRING_";
 				foreach (var keyValue in environmentVariables.Where(keyValue => keyValue.Key.StartsWith(connectionStringPrefix, StringComparison.InvariantCultureIgnoreCase)))
 				{
-					Data.Add($"ConnectionStrings:{keyValue.Key.Substring(connectionStringPrefix.Length)}", keyValue.Value);
+					if (keyValue.Key.EndsWith("_FILE", StringComparison.InvariantCultureIgnoreCase))
+					{
+						if (!string.IsNullOrWhiteSpace(keyValue.Value) && System.IO.File.Exists(keyValue.Value))
+						{
+							Data.Add($"ConnectionStrings:{keyValue.Key.Substring(connectionStringPrefix.Length)}", System.IO.File.ReadAllLines(keyValue.Value).NullCheckedFirstOrDefault(line => !string.IsNullOrWhiteSpace(line)));
+						}
+					}
+					else
+					{
+						Data.Add($"ConnectionStrings:{keyValue.Key.Substring(connectionStringPrefix.Length)}", keyValue.Value);
+					}
 				}
 
 				foreach (var knownEnvironmentMap in _knownEnvironmentMaps)
@@ -88,6 +98,42 @@ namespace ISI.Extensions.ConfigurationHelper
 
 				_loaded = true;
 			}
+		}
+
+		private bool TryAddData(IDictionary<string, string> environmentVariables, PropertyInfo property, string prefix, string environmentVariablePrefix)
+		{
+			if (environmentVariables.TryGetValue($"{environmentVariablePrefix}_FILE", out var fileValue))
+			{
+				if (!string.IsNullOrWhiteSpace(fileValue) && System.IO.File.Exists(fileValue))
+				{
+					var value = System.IO.File.ReadAllText(fileValue);
+
+					if (_showConfig)
+					{
+						System.Console.WriteLine($"      {prefix}{property.Name} => \"{value}\"");
+					}
+
+					Data.Add($"{prefix}{property.Name}", $"{value}");
+
+					return true;
+				}
+			}
+
+			{
+				if (environmentVariables.TryGetValue(environmentVariablePrefix, out var value))
+				{
+					if (_showConfig)
+					{
+						System.Console.WriteLine($"      {prefix}{property.Name} => \"{value}\"");
+					}
+
+					Data.Add($"{prefix}{property.Name}", $"{value}");
+
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		private bool TryAddData(IDictionary<string, string> environmentVariables, PropertyInfo property, string prefix, string environmentVariablePrefix, string deliminator)
@@ -117,11 +163,23 @@ namespace ISI.Extensions.ConfigurationHelper
 				return false;
 			}
 
-			environmentVariablePrefix = $"{environmentVariablePrefix}{deliminator}";
+			var valueEnvironmentVariablePrefix = $"{environmentVariablePrefix}{deliminator}";
+			var fileEnvironmentVariablePrefix = $"{environmentVariablePrefix}_FILE{deliminator}";
 
 			var values = environmentVariables
-				.Where(value => value.Key.StartsWith(environmentVariablePrefix))
-				.Select(value => new KeyValuePair<int?, string>(value.Key.Substring(environmentVariablePrefix.Length, value.Key.Length - environmentVariablePrefix.Length).ToIntNullable(), value.Value))
+				.Where(value => value.Key.StartsWith(valueEnvironmentVariablePrefix) || value.Key.StartsWith(fileEnvironmentVariablePrefix))
+				.Select(value =>
+				{
+					if (value.Key.StartsWith(fileEnvironmentVariablePrefix))
+					{
+						if (!string.IsNullOrWhiteSpace(value.Value) && System.IO.File.Exists(value.Value))
+						{
+							return new KeyValuePair<int?, string>(value.Key.Substring(valueEnvironmentVariablePrefix.Length, value.Key.Length - valueEnvironmentVariablePrefix.Length).TrimEnd("_FILE", StringComparison.InvariantCultureIgnoreCase).ToIntNullable(), System.IO.File.ReadAllText(value.Value));
+						}
+					}
+
+					return new KeyValuePair<int?, string>(value.Key.Substring(valueEnvironmentVariablePrefix.Length, value.Key.Length - valueEnvironmentVariablePrefix.Length).ToIntNullable(), value.Value);
+				})
 				.Where(value => value.Key.HasValue)
 				.ToNullCheckedArray(value => new KeyValuePair<int, string>(value.Key.Value, value.Value))
 				.OrderBy(value => value.Key)
@@ -155,16 +213,6 @@ namespace ISI.Extensions.ConfigurationHelper
 				{
 					var environmentConfigurationAttribute = property.GetCustomAttribute<EnvironmentConfigurationVariableNameAttribute>();
 
-					//if (environmentConfigurationAttribute != null)
-					//{
-					//	var environmentVariablePrefix = $"{prefix}{environmentConfigurationAttribute.EnvironmentVariableName}[";
-
-					//	if (_showConfig)
-					//	{
-					//		System.Console.WriteLine($"    environmentVariablePrefix => \"{environmentVariablePrefix}\"");
-					//	}
-					//}
-
 					if ((property.PropertyType != typeof(string)) && (property.PropertyType.IsArray || property.PropertyType.Implements(typeof(System.Collections.IEnumerable))) && ((property.PropertyType == typeof(string[])) || (property.PropertyType == typeof(int[])) || (property.PropertyType == typeof(bool[])) || (property.PropertyType == typeof(TimeSpan[])) || property.PropertyType.GetElementType().IsEnum))
 					{
 						if (environmentConfigurationAttribute != null)
@@ -179,15 +227,17 @@ namespace ISI.Extensions.ConfigurationHelper
 					{
 						if (environmentConfigurationAttribute != null)
 						{
-							if (environmentVariables.TryGetValue($"{environmentVariableNamePrefix}{environmentConfigurationAttribute?.EnvironmentVariableName}", out var value))
-							{
-								if (_showConfig)
-								{
-									System.Console.WriteLine($"      {prefix}{property.Name} => \"{value}\"");
-								}
+							TryAddData(environmentVariables, property, prefix, $"{environmentVariableNamePrefix}{environmentConfigurationAttribute?.EnvironmentVariableName}");
 
-								Data.Add($"{prefix}{property.Name}", $"{value}");
-							}
+							//if (environmentVariables.TryGetValue($"{environmentVariableNamePrefix}{environmentConfigurationAttribute?.EnvironmentVariableName}", out var value))
+							//{
+							//	if (_showConfig)
+							//	{
+							//		System.Console.WriteLine($"      {prefix}{property.Name} => \"{value}\"");
+							//	}
+
+							//	Data.Add($"{prefix}{property.Name}", $"{value}");
+							//}
 						}
 					}
 					else if (property.PropertyType.IsClass)
@@ -209,10 +259,11 @@ namespace ISI.Extensions.ConfigurationHelper
 					}
 					else if (environmentConfigurationAttribute != null)
 					{
-						if (environmentVariables.TryGetValue($"{environmentVariableNamePrefix}{environmentConfigurationAttribute.EnvironmentVariableName}", out var value))
-						{
-							Data.Add($"{prefix}{property.Name}", $"{value}");
-						}
+						TryAddData(environmentVariables, property, prefix, $"{environmentVariableNamePrefix}{environmentConfigurationAttribute?.EnvironmentVariableName}");
+						//if (environmentVariables.TryGetValue($"{environmentVariableNamePrefix}{environmentConfigurationAttribute.EnvironmentVariableName}", out var value))
+						//{
+						//	Data.Add($"{prefix}{property.Name}", $"{value}");
+						//}
 					}
 				}
 			}

@@ -37,6 +37,11 @@ namespace ISI.Extensions.Tests
 			System.Environment.SetEnvironmentVariable("SYSLOG_RFC5424:1:ISI_LOGGER_AGENT_RUN_RFC5424", "false");
 			System.Environment.SetEnvironmentVariable("SYSLOG_RFC5424:1:ISI_LOGGER_AGENT_RFC5424_PORTS:0", "404");
 
+			var tempFullName = System.IO.Path.GetTempFileName();
+			var tempValue = Guid.NewGuid().ToString();
+			System.IO.File.WriteAllText(tempFullName, tempValue);
+			System.Environment.SetEnvironmentVariable("ENV_FILE_TEST_VALUE_FILE", tempFullName);
+
 			var configurationBuilder = new Microsoft.Extensions.Configuration.ConfigurationBuilder();
 
 			var configurationsPath = $"Configuration{System.IO.Path.DirectorySeparatorChar}";
@@ -58,6 +63,10 @@ namespace ISI.Extensions.Tests
 			{
 				System.Console.WriteLine($"  Config \"{keyValuePair.Key}\" => \"{keyValuePair.Value}\"");
 			}
+
+			Assert.That(string.Equals(tempValue, configurationTest.FileTestValue));
+
+			System.IO.File.Delete(tempFullName);
 		}
 
 		[Test]

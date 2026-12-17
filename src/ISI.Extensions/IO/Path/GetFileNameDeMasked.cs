@@ -132,10 +132,25 @@ namespace ISI.Extensions
 					var environmentValue = string.Empty;
 					try
 					{
-						environmentValue = Environment.GetEnvironmentVariable(environmentKey);
+						var fileValue = Environment.GetEnvironmentVariable($"{environmentKey}_FILE");
+
+						if (!string.IsNullOrWhiteSpace(fileValue) && System.IO.File.Exists(fileValue))
+						{
+							environmentValue = System.IO.File.ReadAllText(fileValue);
+						}
 					}
 					catch (Exception exception)
 					{
+					}
+					if(string.IsNullOrWhiteSpace(environmentValue))
+					{
+						try
+						{
+							environmentValue = Environment.GetEnvironmentVariable(environmentKey);
+						}
+						catch (Exception exception)
+						{
+						}
 					}
 
 					fileNameDemasked = fileNameDemasked.Replace(environmentMask, environmentValue);

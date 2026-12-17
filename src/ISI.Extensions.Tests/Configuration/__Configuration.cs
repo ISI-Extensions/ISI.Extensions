@@ -27,6 +27,9 @@ namespace ISI.Extensions.Tests
 	{
 		public const string ConfigurationSectionName = "ISI.Extensions.Tests";
 
+		[ISI.Extensions.EnvironmentConfigurationVariableName("ENV_FILE_TEST_VALUE")]
+		public string FileTestValue { get; set; }
+
 		public string FileName { get; set; }
 		public string FileUserName { get; set; }
 		public string EnvUserName { get; set; }

@@ -32,7 +32,8 @@ namespace ISI.Extensions.PfSense
 
 			var connectionInfo = GetConnectionInfo(request);
 
-			var directoryName = "/home/certificate-installer";
+			//var directoryName = "/home/certificate-installer";
+			var directoryName = $"/home/{request.PfSenseUserName}";
 			var scriptFileName = "pfsense-import-certificate.php";
 			var keyCertificateFileName = "key.pem";
 			var bundleCertificateFileName = "fullchain.pem";
@@ -53,26 +54,26 @@ namespace ISI.Extensions.PfSense
 			{
 				client.Connect();
 
-				using (var cmd = client.CreateCommand("8"))
-				{
-					var result = cmd.Execute();
+				//using (var cmd = client.CreateCommand("8"))
+				//{
+				//	var result = cmd.Execute();
 
-					addLog($"{cmd.CommandText} => {result}");
-				}
+				//	addLog($"{cmd.CommandText} => {result}");
+				//}
 
-				using (var cmd = client.CreateCommand($"rm -r {directoryName}"))
-				{
-					var result = cmd.Execute();
+				//using (var cmd = client.CreateCommand($"rm -r {directoryName}"))
+				//{
+				//	var result = cmd.Execute();
 
-					addLog($"{cmd.CommandText} => {result}");
-				}
+				//	addLog($"{cmd.CommandText} => {result}");
+				//}
 
-				using (var cmd = client.CreateCommand($"mkdir -p {directoryName}"))
-				{
-					var result = cmd.Execute();
+				//using (var cmd = client.CreateCommand($"mkdir -p {directoryName}"))
+				//{
+				//	var result = cmd.Execute();
 
-					addLog($"{cmd.CommandText} => {result}");
-				}
+				//	addLog($"{cmd.CommandText} => {result}");
+				//}
 
 				using (var scpClient = new Renci.SshNet.ScpClient(connectionInfo))
 				{
@@ -116,7 +117,28 @@ namespace ISI.Extensions.PfSense
 					addLog($"Push Cert: {result}");
 				}
 
-				using (var cmd = client.CreateCommand($"rm -r {directoryName}"))
+				//using (var cmd = client.CreateCommand($"rm -rf {directoryName}"))
+				//{
+				//	var result = cmd.Execute();
+
+				//	addLog($"{cmd.CommandText} => {result}");
+				//}
+
+				using (var cmd = client.CreateCommand($"rm -f {directoryName}/{scriptFileName}"))
+				{
+					var result = cmd.Execute();
+
+					addLog($"{cmd.CommandText} => {result}");
+				}
+
+				using (var cmd = client.CreateCommand($"rm -f {directoryName}/{bundleCertificateFileName}"))
+				{
+					var result = cmd.Execute();
+
+					addLog($"{cmd.CommandText} => {result}");
+				}
+
+				using (var cmd = client.CreateCommand($"rm -f {directoryName}/{keyCertificateFileName}"))
 				{
 					var result = cmd.Execute();
 

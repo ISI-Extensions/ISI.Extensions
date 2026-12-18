@@ -18,6 +18,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using ISI.Extensions.ConfigurationHelper.Extensions;
 using ISI.Extensions.Extensions;
 using ISI.Platforms.Extensions;
 using Microsoft.AspNetCore.Builder;

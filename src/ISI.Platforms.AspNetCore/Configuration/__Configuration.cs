@@ -32,6 +32,9 @@ namespace ISI.Platforms.AspNetCore
 			EncryptionKey = Guid.NewGuid().Formatted(GuidExtensions.GuidFormat.WithHyphens),
 		};
 
+		[ISI.Extensions.EnvironmentConfigurationVariableName("ALLOW_SWAGGER")]
+		public bool AllowSwagger { get; set; } = true;
+
 		public string NotAuthenticatedUrl { get; set; }
 		public string NotAuthorizedUrl { get; set; }
 

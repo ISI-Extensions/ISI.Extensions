@@ -30,53 +30,58 @@ namespace ISI.Platforms.AspNetCore.Extensions
 	{
 		public static ServiceApplicationContext AddSwaggerConfiguration(this ServiceApplicationContext context, string applicationName = null, int? version = null, bool useBearer = false)
 		{
-			applicationName ??= context.RootAssembly.FullName.Split(new[] { ',' }).First();
+			var configuration = context.ConfigurationRoot.GetConfiguration<ISI.Platforms.AspNetCore.Configuration>();
 
-			if (!version.HasValue && Version.TryParse(ISI.Extensions.SystemInformation.GetAssemblyVersion(context.RootAssembly), out var assemblyVersion))
+			if (configuration.AllowSwagger)
 			{
-				version = assemblyVersion.Major;
-			}
+				applicationName ??= context.RootAssembly.FullName.Split(new[] { ',' }).First();
 
-			context.AddWebStartupConfigureServices(services =>
-			{
-				services.AddSwaggerGen(swaggerGenOptions =>
+				if (!version.HasValue && Version.TryParse(ISI.Extensions.SystemInformation.GetAssemblyVersion(context.RootAssembly), out var assemblyVersion))
 				{
-					swaggerGenOptions.CustomOperationIds(apiDescription => apiDescription.TryGetMethodInfo(out var methodInfo) ? methodInfo.Name.TrimEnd("Async") : null);
+					version = assemblyVersion.Major;
+				}
 
-					swaggerGenOptions.SwaggerDoc($"v{version}", new Microsoft.OpenApi.OpenApiInfo()
+				context.AddWebStartupConfigureServices(services =>
+				{
+					services.AddSwaggerGen(swaggerGenOptions =>
 					{
-						Title = applicationName,
-						Version = $"v{version}",
+						swaggerGenOptions.CustomOperationIds(apiDescription => apiDescription.TryGetMethodInfo(out var methodInfo) ? methodInfo.Name.TrimEnd("Async") : null);
+
+						swaggerGenOptions.SwaggerDoc($"v{version}", new Microsoft.OpenApi.OpenApiInfo()
+						{
+							Title = applicationName,
+							Version = $"v{version}",
+						});
+
+						if (useBearer)
+						{
+							swaggerGenOptions.AddSecurityDefinition(ISI.Extensions.WebClient.HeaderCollection.Keys.Bearer, new Microsoft.OpenApi.OpenApiSecurityScheme()
+							{
+								Name = ISI.Extensions.WebClient.HeaderCollection.Keys.Authorization,
+								Type = Microsoft.OpenApi.SecuritySchemeType.Http,
+								Scheme = ISI.Extensions.WebClient.HeaderCollection.Keys.Bearer,
+								In = Microsoft.OpenApi.ParameterLocation.Header,
+								Description = "Bearer Authorization header using the Bearer scheme.",
+							});
+							swaggerGenOptions.AddSecurityRequirement(document => new Microsoft.OpenApi.OpenApiSecurityRequirement()
+							{
+							{ new Microsoft.OpenApi.OpenApiSecuritySchemeReference(ISI.Extensions.WebClient.HeaderCollection.Keys.Bearer, document), [] },
+							});
+						}
 					});
 
-					if (useBearer)
-					{
-						swaggerGenOptions.AddSecurityDefinition(ISI.Extensions.WebClient.HeaderCollection.Keys.Bearer, new Microsoft.OpenApi.OpenApiSecurityScheme()
-						{
-							Name = ISI.Extensions.WebClient.HeaderCollection.Keys.Authorization,
-							Type = Microsoft.OpenApi.SecuritySchemeType.Http,
-							Scheme = ISI.Extensions.WebClient.HeaderCollection.Keys.Bearer,
-							In = Microsoft.OpenApi.ParameterLocation.Header,
-							Description = "Bearer Authorization header using the Bearer scheme.",
-						});
-						swaggerGenOptions.AddSecurityRequirement(document => new Microsoft.OpenApi.OpenApiSecurityRequirement()
-						{
-							{ new Microsoft.OpenApi.OpenApiSecuritySchemeReference(ISI.Extensions.WebClient.HeaderCollection.Keys.Bearer, document), [] },
-						});
-					}
+					services.AddSwaggerGenNewtonsoftSupport();
 				});
 
-				services.AddSwaggerGenNewtonsoftSupport();
-			});
-
-			context.AddConfigureWebApplication(webApplication =>
-			{
-				webApplication.UseSwagger();
-				webApplication.UseSwaggerUI(swaggerUIOptions =>
+				context.AddConfigureWebApplication(webApplication =>
 				{
-					swaggerUIOptions.SwaggerEndpoint($"/swagger/v{version}/swagger.json", $"{applicationName} v{version}");
+					webApplication.UseSwagger();
+					webApplication.UseSwaggerUI(swaggerUIOptions =>
+					{
+						swaggerUIOptions.SwaggerEndpoint($"/swagger/v{version}/swagger.json", $"{applicationName} v{version}");
+					});
 				});
-			});
+			}
 
 			return context;
 		}

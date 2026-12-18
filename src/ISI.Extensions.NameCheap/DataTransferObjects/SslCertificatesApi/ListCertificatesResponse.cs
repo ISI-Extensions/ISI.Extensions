@@ -44,5 +44,7 @@ namespace ISI.Extensions.NameCheap.DataTransferObjects.SslCertificatesApi
 		public bool IsExpired { get; set; }
 		public int Years { get; set; }
 		public NameCheapSslCertificateStatus Status { get; set; }
+
+		public override string ToString() => $"{CommonName} {PurchaseDate} {Status.GetDescription()}";
 	}
 }

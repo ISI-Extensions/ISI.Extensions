@@ -81,11 +81,6 @@ namespace ISI.Extensions.Tests
 			ServiceUrl = "https://api.namecheap.com";
 			ApiUser = settings.GetValue("NameCheap.ApiUser");
 			ApiKey = settings.GetValue("NameCheap.ApiKey");
-
-			foreach (var keyValuePair in configurationRoot.AsEnumerable())
-			{
-				TestContext.Progress.WriteLine($"  Config \"{keyValuePair.Key}\" => \"{keyValuePair.Value}\"");
-			}
 		}
 
 		[Test]
@@ -213,11 +208,6 @@ namespace ISI.Extensions.Tests
 		[Test]
 		public void ListCertificates_Test()
 		{
-			var serialization = ServiceProvider.GetService<ISI.Extensions.Serialization.ISerialization>();
-
-			var serializer = serialization.GetSerializer<ISI.Extensions.NameCheap.SerializableModels.SslCertificatesApi.ListCertificatesResponse>();
-
-
 			var sslCertificatesApi = ServiceProvider.GetService<ISI.Extensions.NameCheap.SslCertificatesApi>();
 
 			using (var eventHandler = ISI.Extensions.WebClient.Rest.GetEventHandler())

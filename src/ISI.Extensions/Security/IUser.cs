@@ -50,6 +50,11 @@ namespace ISI.Extensions.Security
 		bool IsExternalUser { get; set; }
 	}
 	
+	public interface IUserHasRequiresTimeBasedOneTimePassword : IUser
+	{
+		bool RequiresTimeBasedOneTimePassword { get; set; }
+	}
+	
 	public interface IUserHasActiveDirectoryUserName : IUser
 	{
 		string ActiveDirectoryUserName { get; set; }

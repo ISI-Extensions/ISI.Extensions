@@ -33,6 +33,8 @@ namespace ISI.Extensions.Security
 
 		string Description { get; set; }
 
+		bool RequiresTimeBasedOneTimePassword { get; set; }
+
 		bool IsActive { get; set; }
 
 		DateTime CreateDateTimeUtc { get; set; }

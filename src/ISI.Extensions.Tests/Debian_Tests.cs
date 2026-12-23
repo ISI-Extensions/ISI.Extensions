@@ -48,7 +48,7 @@ namespace ISI.Extensions.Tests
 				.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory, Microsoft.Extensions.Logging.LoggerFactory>()
 				.AddLogging(builder => builder
 						.AddConsole()
-				//.AddFilter(level => level >= Microsoft.Extensions.Logging.LogLevel.Information)
+					//.AddFilter(level => level >= Microsoft.Extensions.Logging.LogLevel.Information)
 				)
 				.AddSingleton<Microsoft.Extensions.Logging.ILogger>(_ => new ISI.Extensions.TextWriterLogger(TestContext.Progress))
 

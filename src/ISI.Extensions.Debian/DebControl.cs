@@ -23,7 +23,7 @@ namespace ISI.Extensions.Debian
 	{
 		public string Package { get; set; } //mandatory
 		public string Source { get; set; }
-		public Version Version { get; set; } //mandatory
+		public string Version { get; set; } //mandatory
 		public string Architecture { get; set; } //mandatory
 		public IEnumerable<string> Depends { get; set; }
 		public IEnumerable<string> PreDepends { get; set; }

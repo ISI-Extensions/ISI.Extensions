@@ -1,3 +1,4 @@
+//dotnet tool uninstall Cake.Tool -g
 //dotnet tool install Cake.Tool -g
 //dotnet tool update Cake.Tool -g
 #addin nuget:?package=Cake.FileHelpers

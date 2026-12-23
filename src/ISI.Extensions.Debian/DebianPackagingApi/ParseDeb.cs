@@ -32,6 +32,26 @@ namespace ISI.Extensions.Debian
 
 			var debStream = (request as DTOs.ParseDebRequestWithDebStream)?.DebStream ?? System.IO.File.OpenRead((request as DTOs.ParseDebRequestWithDebFullName).DebFullName);
 
+			System.IO.Stream getCompressionStream(System.IO.Stream archiveStream, string fileName)
+			{
+				if (fileName.EndsWith(".gz", StringComparison.InvariantCultureIgnoreCase))
+				{
+					return new ISI.Extensions.Linux.GZipStreamReader(archiveStream, true);
+				}
+
+				if (fileName.EndsWith(".xz", StringComparison.InvariantCultureIgnoreCase))
+				{
+					return new ISI.Extensions.Linux.XZipStreamReader(archiveStream, true);
+				}
+
+				if (fileName.EndsWith(".tar", StringComparison.InvariantCultureIgnoreCase))
+				{
+					return archiveStream;
+				}
+
+				throw new Exception($"Compression for {fileName} not supported");
+			}
+
 			using (var archiverStreamReader = new ISI.Extensions.Linux.ArchiverStreamReader(debStream, true))
 			{
 				while (archiverStreamReader.Read())
@@ -43,13 +63,13 @@ namespace ISI.Extensions.Debian
 							response.DebSpecVersion = new Version(archiveStream.TextReadToEnd());
 						}
 					}
-					else if (string.Equals(archiverStreamReader.FileName, "control.tar.gz", StringComparison.InvariantCultureIgnoreCase))
+					else if (archiverStreamReader.FileName.StartsWith("control.tar", StringComparison.InvariantCultureIgnoreCase))
 					{
 						using (var archiveStream = archiverStreamReader.Open())
 						{
-							using (var gzipStreamReader = new ISI.Extensions.Linux.GZipStreamReader(archiveStream, true))
+							using (var compressionStreamReader = getCompressionStream(archiveStream, archiverStreamReader.FileName))
 							{
-								using (var tarStreamReader = new ISI.Extensions.Linux.TarStreamReader(gzipStreamReader, true))
+								using (var tarStreamReader = new ISI.Extensions.Linux.TarStreamReader(compressionStreamReader, true))
 								{
 									while (tarStreamReader.Read())
 									{
@@ -139,7 +159,7 @@ namespace ISI.Extensions.Debian
 					{
 						var fileName = archiverStreamReader.FileName.TrimStart("./");
 
-						if (string.Equals(fileName, "data.tar.gz", StringComparison.InvariantCultureIgnoreCase))
+						if (fileName.StartsWith("data.tar", StringComparison.InvariantCultureIgnoreCase))
 						{
 							using (var archiveStream = archiverStreamReader.Open())
 							{
@@ -147,9 +167,9 @@ namespace ISI.Extensions.Debian
 								{
 									var dataFiles = new ISI.Extensions.InvariantCultureIgnoreCaseStringHashSet();
 
-									using (var gzipStreamReader = new ISI.Extensions.Linux.GZipStreamReader(archiveStream, true))
+									using (var compressionStreamReader = getCompressionStream(archiveStream, fileName))
 									{
-										using (var tarStreamReader = new ISI.Extensions.Linux.TarStreamReader(gzipStreamReader, true))
+										using (var tarStreamReader = new ISI.Extensions.Linux.TarStreamReader(compressionStreamReader, true))
 										{
 											while (tarStreamReader.Read())
 											{
@@ -157,35 +177,6 @@ namespace ISI.Extensions.Debian
 
 												tarStreamReader.SkipToEnd();
 											}
-										}
-									}
-
-									if (dataFiles.Any())
-									{
-										response.DataFiles = dataFiles.ToArray();
-									}
-								}
-								else
-								{
-									archiveStream.SkipToEnd();
-								}
-							}
-						}
-						else if (string.Equals(fileName, "data.tar", StringComparison.InvariantCultureIgnoreCase))
-						{
-							var dataFiles = new ISI.Extensions.InvariantCultureIgnoreCaseStringHashSet();
-
-							using (var archiveStream = archiverStreamReader.Open())
-							{
-								if (request.ParseDataFiles)
-								{
-									using (var tarStreamReader = new ISI.Extensions.Linux.TarStreamReader(archiveStream, true))
-									{
-										while (tarStreamReader.Read())
-										{
-											dataFiles.Add(tarStreamReader.FileName.TrimStart("./"));
-
-											tarStreamReader.SkipToEnd();
 										}
 									}
 

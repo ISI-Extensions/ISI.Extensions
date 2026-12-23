@@ -71,7 +71,7 @@ namespace ISI.Extensions
 				Import(stream);
 			}
 
-			private void Import(System.IO.Stream stream, bool disposeStream = true)
+			protected void Import(System.IO.Stream stream, bool disposeStream = true)
 			{
 				if (stream != null)
 				{

@@ -116,7 +116,8 @@ namespace ISI.Extensions.Tests
 
 			var users = securityApi.GetUsers(new()
 			{
-				UserNames = [settings.ActiveDirectory.UserName],
+				//UserNames = [settings.ActiveDirectory.UserName],
+				UserNames = ["rontemp"],
 			}).Users;
 
 			foreach (var user in users)

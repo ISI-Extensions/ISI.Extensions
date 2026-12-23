@@ -76,7 +76,7 @@ namespace ISI.Extensions.Tests
 				DebControl = new()
 				{
 					Package = "isi-hid-agent",
-					Version = new Version("4.0.9360.26738"),
+					Version = "4.0.9360.26738",
 					Architecture = "amd64",
 					//Depends = source.Depends.ToNullCheckedArray(),
 					//PreDepends = source.PreDepends.ToNullCheckedArray(),

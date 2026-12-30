@@ -72,7 +72,16 @@ namespace ISI.Extensions.Tests
 			var settings = ISI.Extensions.Scm.Settings.Load(settingsFullName, null);
 			settings.OverrideWithEnvironmentVariables();
 
+			settings.SetValue("LdapUrl", "ldap://127.0.0.1");
+
 			var ldapApi = ISI.Extensions.ServiceLocator.Current.GetService<ISI.Extensions.Security.Ldap.ILdapApi>();
+
+			System.Console.WriteLine(ldapApi.AuthenticateUser(new()
+			{
+				LdapHost = settings.GetValue("LdapUrl"),
+				UserName = settings.GetValue("LdapBindUserName"),
+				Password = settings.GetValue("LdapBindPassword"),
+			}).Authenticated.TrueFalse());
 
 			System.Console.WriteLine(ldapApi.AuthenticateUser(new()
 			{
@@ -102,6 +111,8 @@ namespace ISI.Extensions.Tests
 			var settingsFullName = System.IO.Path.Combine(System.Environment.GetEnvironmentVariable("LocalAppData"), "Secrets", "ISI.keyValue");
 			var settings = ISI.Extensions.Scm.Settings.Load(settingsFullName, null);
 			settings.OverrideWithEnvironmentVariables();
+
+			settings.SetValue("LdapUrl", "ldap://127.0.0.1");
 
 			var ldapApi = ISI.Extensions.ServiceLocator.Current.GetService<ISI.Extensions.Security.Ldap.ILdapApi>();
 
@@ -138,6 +149,8 @@ namespace ISI.Extensions.Tests
 			var settingsFullName = System.IO.Path.Combine(System.Environment.GetEnvironmentVariable("LocalAppData"), "Secrets", "ISI.keyValue");
 			var settings = ISI.Extensions.Scm.Settings.Load(settingsFullName, null);
 			settings.OverrideWithEnvironmentVariables();
+
+			settings.SetValue("LdapUrl", "ldap://127.0.0.1");
 
 			var ldapApi = ISI.Extensions.ServiceLocator.Current.GetService<ISI.Extensions.Security.Ldap.ILdapApi>();
 

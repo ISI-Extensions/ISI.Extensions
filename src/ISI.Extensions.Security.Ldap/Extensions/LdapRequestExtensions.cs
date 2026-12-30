@@ -167,47 +167,66 @@ namespace ISI.Extensions.Security.Ldap.Extensions
 			}
 
 			var values = new HashSet<string>(StringComparer.InvariantCultureIgnoreCase);
-
-
 			var lookup = new DnsClient.LookupClient();
-			var result = lookup.QueryAsync($"_ldap._tcp.{ldapHost}", DnsClient.QueryType.SRV).GetAwaiter().GetResult();
 
-			foreach (var dnsResourceRecord in result.AllRecords)
+			if (System.Net.IPAddress.TryParse(ldapHost, out var ipAddress))
 			{
-				if (dnsResourceRecord is DnsClient.Protocol.ARecord aRecord)
+				values.Add(ipAddress.ToString());
+			}
+			else
+			{
+				var result = lookup.QueryAsync($"_ldap._tcp.{ldapHost}", DnsClient.QueryType.SRV).GetAwaiter().GetResult();
+
+				foreach (var dnsResourceRecord in result.AllRecords)
 				{
-					values.Add(aRecord.DomainName.Value.Trim([' ', '.']));
+					if (dnsResourceRecord is DnsClient.Protocol.ARecord aRecord)
+					{
+						values.Add(aRecord.DomainName.Value.Trim([' ', '.']));
+					}
 				}
 			}
 
-/*
-			var arguments = new List<string>();
-			arguments.Add("-query=srv");
-			arguments.Add($"_ldap._tcp.{ldapHost}");
-
-			var nslookupResponse = ISI.Extensions.Process.WaitForProcessResponse(new ISI.Extensions.Process.ProcessRequest()
+			if (!values.Any())
 			{
-				ProcessExeFullName = "nslookup",
-				Arguments = arguments,
-				Logger = new NullLogger(),
-			});
+				var result = lookup.QueryAsync($"{ldapHost}", DnsClient.QueryType.A).GetAwaiter().GetResult();
 
-			var lines = nslookupResponse.Output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
-
-			foreach (var line in lines)
-			{
-				var lineParts = line.Trim().Split([' ', '\t', '='], StringSplitOptions.RemoveEmptyEntries);
-
-				if ((lineParts.Length > 3) && string.Equals(lineParts[1], "internet", StringComparison.InvariantCultureIgnoreCase) && string.Equals(lineParts[2], "address", StringComparison.InvariantCultureIgnoreCase))
+				foreach (var dnsResourceRecord in result.AllRecords)
 				{
-					values.Add(lineParts[0]);
-				}
-				if ((lineParts.Length > 5) && string.Equals(lineParts[1], "service", StringComparison.InvariantCultureIgnoreCase))
-				{
-					values.Add(lineParts[5]);
+					if (dnsResourceRecord is DnsClient.Protocol.ARecord aRecord)
+					{
+						values.Add(aRecord.DomainName.Value.Trim([' ', '.']));
+					}
 				}
 			}
-*/
+
+			/*
+						var arguments = new List<string>();
+						arguments.Add("-query=srv");
+						arguments.Add($"_ldap._tcp.{ldapHost}");
+
+						var nslookupResponse = ISI.Extensions.Process.WaitForProcessResponse(new ISI.Extensions.Process.ProcessRequest()
+						{
+							ProcessExeFullName = "nslookup",
+							Arguments = arguments,
+							Logger = new NullLogger(),
+						});
+
+						var lines = nslookupResponse.Output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+
+						foreach (var line in lines)
+						{
+							var lineParts = line.Trim().Split([' ', '\t', '='], StringSplitOptions.RemoveEmptyEntries);
+
+							if ((lineParts.Length > 3) && string.Equals(lineParts[1], "internet", StringComparison.InvariantCultureIgnoreCase) && string.Equals(lineParts[2], "address", StringComparison.InvariantCultureIgnoreCase))
+							{
+								values.Add(lineParts[0]);
+							}
+							if ((lineParts.Length > 5) && string.Equals(lineParts[1], "service", StringComparison.InvariantCultureIgnoreCase))
+							{
+								values.Add(lineParts[5]);
+							}
+						}
+			*/
 
 			var ldapServers = values.ToArray();
 

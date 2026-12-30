@@ -34,6 +34,13 @@ namespace ISI.Extensions.Tests
 		}
 
 		[Test]
+		public void Enuxm_Test()
+		{
+			var authorization = Encoding.Default.GetString(Convert.FromBase64String("cm9uLm11dGg6Q0FNJjIwMDk="));
+
+		}
+
+		[Test]
 		public void Enum_Test()
 		{
 			var a1 = ISI.Extensions.Enum<MyEnum>.ToArray();

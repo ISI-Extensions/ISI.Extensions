@@ -22,6 +22,7 @@ using ISI.Extensions.Extensions;
 
 namespace ISI.Extensions.Security.Directory
 {
+	//https://www.rfc-editor.org/info/rfc4519/
 	public class UserPropertyKey
 	{
 		public const string DefaultNamingContext = "defaultNamingContext";

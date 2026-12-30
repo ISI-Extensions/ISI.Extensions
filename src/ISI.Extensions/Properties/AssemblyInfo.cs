@@ -26,6 +26,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyProduct("ISI.Extensions")]
 [assembly: AssemblyCulture("")]
 
+[assembly: InternalsVisibleTo("ISI.Extensions.Tests")]
 [assembly: InternalsVisibleTo("ISI.Extensions.Aspose.Barcodes")]
 [assembly: InternalsVisibleTo("ISI.Extensions.SshNet")]
 [assembly: InternalsVisibleTo("ISI.Extensions.S3")]

@@ -43,9 +43,14 @@ namespace ISI.Extensions.Security.Ldap
 					ldapHost = ldapConnection.LdapHost;
 					ldapPort = ldapConnection.LdapPort;
 
-					var fqdn = ldapConnection.GetFQDN();
+					var userName = request.UserName;
 
-					var userName = $"{request.UserName.Split(new[] { '\\', '/' }).Last()}@{fqdn}";
+					if (userName.IndexOf("@") < 0)
+					{
+						var fqdn = ldapConnection.GetFQDN();
+
+						userName = $"{userName.Split(new[] { '\\', '/' }).Last()}@{fqdn}";
+					}
 
 					ldapConnection.BindAsync(userName, request.Password).GetAwaiter().GetResult();
 

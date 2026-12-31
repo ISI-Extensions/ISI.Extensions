@@ -90,9 +90,9 @@ namespace ISI.Platforms.AspNetCore
 		{
 			if (!string.IsNullOrWhiteSpace(CookieAndBearerAuthenticationSettings.ApiKeyHeaderName))
 			{
-				if (Request.Headers.TryGetValue(CookieAndBearerAuthenticationSettings.ApiKeyHeaderName, out var _apiKeyHeaderValue))
+				if (Request.Headers.TryGetValue(CookieAndBearerAuthenticationSettings.ApiKeyHeaderName, out var apiKeyHeaderValues))
 				{
-					apiKeyHeaderValue = _apiKeyHeaderValue.NullCheckedFirstOrDefault();
+					apiKeyHeaderValue = apiKeyHeaderValues.NullCheckedFirstOrDefault();
 
 					return true;
 				}
@@ -107,9 +107,9 @@ namespace ISI.Platforms.AspNetCore
 		{
 			if (!string.IsNullOrWhiteSpace(CookieAndBearerAuthenticationSettings.AuthorizationHeaderName))
 			{
-				if (Request.Headers.TryGetValue(CookieAndBearerAuthenticationSettings.AuthorizationHeaderName, out var _authenticationHeaderValue))
+				if (Request.Headers.TryGetValue(CookieAndBearerAuthenticationSettings.AuthorizationHeaderName, out var authenticationHeaderValues))
 				{
-					authenticationHeaderValue = _authenticationHeaderValue.NullCheckedFirstOrDefault();
+					authenticationHeaderValue = authenticationHeaderValues.NullCheckedFirstOrDefault();
 
 					return true;
 				}
@@ -122,10 +122,8 @@ namespace ISI.Platforms.AspNetCore
 
 		protected override bool TryGetAuthenticationCookieValue(out string authenticationCookieValue)
 		{
-			if (Request.Cookies.TryGetValue(CookieAndBearerAuthenticationSettings.CookieName, out var _authenticationCookieValue))
+			if (Request.Cookies.TryGetValue(CookieAndBearerAuthenticationSettings.CookieName, out authenticationCookieValue))
 			{
-				authenticationCookieValue = _authenticationCookieValue;
-
 				return true;
 			}
 

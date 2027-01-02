@@ -36,7 +36,7 @@ namespace ISI.Extensions.Debian
 				content.AppendLine($"Source: {debControl.Source}");
 			}
 
-			content.AppendLine($"Version: {debControl.Version}");
+			content.AppendLine($"Version: {debControl.Version.Value}");
 
 			content.AppendLine($"Architecture: {debControl.Architecture.TrimStart("binary-", StringComparison.InvariantCultureIgnoreCase)}");
 

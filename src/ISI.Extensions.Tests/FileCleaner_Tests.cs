@@ -26,6 +26,25 @@ namespace ISI.Extensions.Tests
 	public class FileCleaner_Tests
 	{
 		[Test]
+		public void Remove_cr_Test()
+		{
+			var fullname = @"\\isinynas01\nfs-hyper-dataset\nginx-reverse-proxy-data\cloud-init\user-data";
+
+			var content = System.IO.File.ReadAllText(fullname);
+
+			var originalFileSize = content.Length;
+
+			content = content.Replace("\r\n", "\n").Replace("\r", "\n");
+
+			var transformedFileSize = content.Length;
+
+			System.IO.File.Delete(fullname);
+
+			System.IO.File.WriteAllText(fullname, content);
+		}
+
+
+		[Test]
 		public void DeleteNotUsedFiles_Test()
 		{
 			var doNotDeleteFileNames = new HashSet<string>(StringComparer.InvariantCultureIgnoreCase);

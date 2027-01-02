@@ -24,12 +24,11 @@ namespace ISI.Extensions.Debian
 		public string Distribution { get; set; }
 		public string Branch { get; set; }
 		public string Architecture { get; set; }
-
 		
 		public string Package { get; set; }
 		public string Replaces { get; set; }
 		public string Source { get; set; }
-		public string Version { get; set; }
+		public ISI.Extensions.Scm.ScmVersion Version { get; set; }
 		public string MultiArch { get; set; }
 		public string Depends { get; set; }
 		public string PreDepends { get; set; }
